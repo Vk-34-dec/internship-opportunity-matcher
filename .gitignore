@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+
+# Environment
+.env
+
+# Uploads (keep folder structure via .gitkeep)
+static/uploads/avatars/*
+!static/uploads/avatars/.gitkeep
+static/uploads/resumes/*
+!static/uploads/resumes/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

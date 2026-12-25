@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}My Internships — {{ app_name }}{% endblock %}
+{% block page_heading %}My Internship Posts{% endblock %}
+
+{% block content %}
+<div class="glass-card mb-4 animate-fade-up">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="section-title"><i class="fa-solid fa-briefcase text-info"></i> Manage Your Posts ({{ internships|length }})</h2>
+            <p class="section-subtitle">Track Admin approval status and manage edits. Only Approved posts appear to students.</p>
+        </div>
+        {% if company.verification_status == 'approved' %}
+            <a href="{{ url_for('company.add_internship') }}" class="btn btn-gradient btn-sm px-3">
+                <i class="fa-solid fa-plus"></i> Post New Internship
+            </a>
+        {% else %}
+            <span class="status-pill status-shortlisted"><i class="fa-solid fa-lock"></i> Awaiting Company Verification</span>
+        {% endif %}
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <a href="{{ url_for('company.internships') }}" class="btn btn-sm {% if not status_filter %}btn-gradient{% else %}btn-glass{% endif %}">All</a>
+        <a href="{{ url_for('company.internships', status='pending') }}" class="btn btn-sm {% if status_filter == 'pending' %}btn-gradient{% else %}btn-glass{% endif %}">Pending Approval</a>
+        <a href="{{ url_for('company.internships', status='approved') }}" class="btn btn-sm {% if status_filter == 'approved' %}btn-gradient{% else %}btn-glass{% endif %}">Approved</a>
+        <a href="{{ url_for('company.internships', status='correction_requested') }}" class="btn btn-sm {% if status_filter == 'correction_requested' %}btn-gradient{% else %}btn-glass{% endif %}">Correction Requested</a>
+        <a href="{{ url_for('company.internships', status='rejected') }}" class="btn btn-sm {% if status_filter == 'rejected' %}btn-gradient{% else %}btn-glass{% endif %}">Rejected</a>
+    </div>
+</div>
+
+<div class="glass-card animate-fade-up">
+    {% if internships %}
+        <div class="table-responsive">
+            <table class="table-glass">
+                <thead>
+                    <tr>
+                        <th>Role</th>
+                        <th>Domain / Mode</th>
+                        <th>Stipend</th>
+                        <th>Skills</th>
+                        <th>Apps</th>
+                        <th>Approval Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in internships %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-white">{{ item.title }}</div>
+                                <div class="small text-secondary">{{ item.location }} &middot; {{ item.duration }}</div>
+                                {% if item.admin_feedback %}
+                                    <div class="small text-warning mt-1"><i class="fa-solid fa-comment-dots me-1"></i>{{ item.admin_feedback }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="domain-chip">{{ item.domain }}</span>
+                                <div class="small text-muted mt-1">{{ item.work_mode }}</div>
+                            </td>
+                            <td class="small fw-bold text-success">{{ item.stipend_display }}</td>
+                            <td style="max-width: 210px;">
+                                {% for s in item.required_skills[:3] %}
+                                    <span class="skill-tag">{{ s }}</span>
+                                {% endfor %}
+                                {% if item.required_skills|length > 3 %}
+                                    <span class="skill-tag">+{{ item.required_skills|length - 3 }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-bold text-white">{{ item.app_count or 0 }}</td>
+                            <td>
+                                <span class="status-pill {{ item.approval_status|status_class }}">
+                                    {{ item.approval_status|approval_label }}
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                {% if company.verification_status == 'approved' %}
+                                    <a href="{{ url_for('company.edit_internship', internship_id=item.id) }}" class="btn btn-glass btn-sm" title="Edit & Resubmit">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+                                {% endif %}
+                                <form method="POST" action="{{ url_for('company.delete_internship', internship_id=item.id) }}" class="d-inline" data-confirm="Delete '{{ item.title }}'?">
+                                    <button type="submit" class="btn btn-glass btn-sm text-danger" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-briefcase"></i>
+            <h4>No internships found</h4>
+            <p>Submit a new internship opportunity to reach matched students after admin review.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

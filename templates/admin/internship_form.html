@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit Internship' if mode == 'edit' else 'Add Internship' }} — {{ app_name }}{% endblock %}
+{% block page_heading %}{{ 'Edit Internship' if mode == 'edit' else 'Add New Internship' }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('admin.internships') }}" class="btn btn-glass btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Back to Internships
+    </a>
+</div>
+
+<div class="glass-card animate-fade-up">
+    <form method="POST" class="needs-validation" novalidate>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label-dark">Internship Title *</label>
+                <input type="text" name="title" class="form-control form-control-dark"
+                       value="{{ internship.title if internship else '' }}" placeholder="e.g., Google Summer Software Internship" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label-dark">Company Name *</label>
+                <input type="text" name="company_name" class="form-control form-control-dark"
+                       value="{{ internship.company_name if internship else '' }}" placeholder="e.g., Google" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label-dark">Domain *</label>
+                <select name="domain" class="form-select form-select-dark" required>
+                    {% for d in domains %}
+                        <option value="{{ d }}" {% if internship and internship.domain == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label-dark">Location *</label>
+                <input type="text" name="location" class="form-control form-control-dark"
+                       value="{{ internship.location if internship else 'Remote' }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label-dark">Work Mode *</label>
+                <select name="work_mode" class="form-select form-select-dark">
+                    <option value="Remote" {% if not internship or internship.work_mode == 'Remote' %}selected{% endif %}>Remote</option>
+                    <option value="Hybrid" {% if internship and internship.work_mode == 'Hybrid' %}selected{% endif %}>Hybrid</option>
+                    <option value="On-site" {% if internship and internship.work_mode == 'On-site' %}selected{% endif %}>On-site</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label-dark">Duration *</label>
+                <input type="text" name="duration" class="form-control form-control-dark"
+                       value="{{ internship.duration if internship else '3 Months' }}" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-dark">Min Stipend (₹/mo)</label>
+                <input type="number" name="stipend_min" min="0" class="form-control form-control-dark"
+                       value="{{ internship.stipend_min if internship else 20000 }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-dark">Max Stipend (₹/mo)</label>
+                <input type="number" name="stipend_max" min="0" class="form-control form-control-dark"
+                       value="{{ internship.stipend_max if internship else 35000 }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-dark">Stipend Display Label</label>
+                <input type="text" name="stipend_display" class="form-control form-control-dark"
+                       value="{{ internship.stipend_display if internship else '' }}" placeholder="Auto-generated if blank">
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label-dark">Company Logo Preset</label>
+                <select name="company_logo" class="form-select form-select-dark">
+                    <option value="">Auto-detect by company name</option>
+                    {% for name, path in company_logos %}
+                        <option value="{{ path }}" {% if internship and internship.company_logo == path %}selected{% endif %}>{{ name }} Logo</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label-dark">Card Banner Image</label>
+                <select name="banner_image" class="form-select form-select-dark">
+                    {% for b in banners %}
+                        <option value="{{ b }}" {% if internship and internship.banner_image == b %}selected{% endif %}>Tech Banner {{ loop.index }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label-dark">Openings</label>
+                <input type="number" name="openings" min="1" class="form-control form-control-dark" value="{{ internship.openings if internship else 5 }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label-dark">Min CGPA</label>
+                <input type="number" name="min_cgpa" step="0.1" min="0" max="10" class="form-control form-control-dark" value="{{ internship.min_cgpa if internship else 7.0 }}">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label-dark">Application Deadline</label>
+                <input type="date" name="application_deadline" class="form-control form-control-dark"
+                       value="{{ internship.application_deadline.strftime('%Y-%m-%d') if internship and internship.application_deadline else '' }}">
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" name="is_active" id="isActiveSwitch" value="1"
+                           {% if not internship or internship.is_active %}checked{% endif %}>
+                    <label class="form-check-label fw-semibold text-white" for="isActiveSwitch">Publish immediately (visible to students)</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label-dark">Internship Description *</label>
+                <textarea name="description" rows="3" class="form-control form-control-dark" required>{{ internship.description if internship else '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label-dark">Responsibilities (one per line)</label>
+                <textarea name="responsibilities" rows="4" class="form-control form-control-dark" placeholder="Build responsive frontend screens&#10;Write Flask REST APIs">{{ internship.responsibilities if internship else '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label-dark">Eligibility Criteria *</label>
+                <textarea name="eligibility" rows="4" class="form-control form-control-dark" required placeholder="B.Sc CS / BCA / B.Tech students with strong fundamentals...">{{ internship.eligibility if internship else '' }}</textarea>
+            </div>
+
+            <!-- Required Skills Picker -->
+            <div class="col-12 mt-3">
+                <label class="form-label-dark fw-bold text-info"><i class="fa-solid fa-code me-1"></i>Required Technical Skills (used by Smart Matching Algorithm)</label>
+                <div class="p-3 rounded-4" style="background: rgba(8, 12, 36, 0.72); border: 1px solid var(--border-glass); max-height: 280px; overflow-y: auto;">
+                    {% for category, cat_skills in skills_by_category.items() %}
+                        <div class="mb-3">
+                            <div class="small fw-bold text-muted text-uppercase mb-2" style="font-size: 0.7rem;">{{ category }}</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for s in cat_skills %}
+                                    <label class="skill-picker-chip">
+                                        <input type="checkbox" name="skills" value="{{ s.id }}" {% if s.id in selected_skill_ids %}checked{% endif %}>
+                                        <span><i class="fa-solid fa-check small"></i>{{ s.name }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="{{ url_for('admin.internships') }}" class="btn btn-glass">Cancel</a>
+            <button type="submit" class="btn btn-gradient px-4">
+                <i class="fa-solid fa-floppy-disk"></i> {{ 'Save Changes' if mode == 'edit' else 'Publish Internship' }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

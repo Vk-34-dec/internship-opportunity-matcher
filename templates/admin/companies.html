@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Company Verification — {{ app_name }}{% endblock %}
+{% block page_heading %}Company Verification{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 animate-fade-up">
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('admin.companies') }}" class="btn btn-sm {% if not status_filter %}btn-gradient{% else %}btn-glass{% endif %}">All ({{ counts.pending + counts.approved + counts.rejected }})</a>
+        <a href="{{ url_for('admin.companies', status='pending') }}" class="btn btn-sm {% if status_filter == 'pending' %}btn-gradient{% else %}btn-glass{% endif %}">Pending ({{ counts.pending }})</a>
+        <a href="{{ url_for('admin.companies', status='approved') }}" class="btn btn-sm {% if status_filter == 'approved' %}btn-gradient{% else %}btn-glass{% endif %}">Approved ({{ counts.approved }})</a>
+        <a href="{{ url_for('admin.companies', status='rejected') }}" class="btn btn-sm {% if status_filter == 'rejected' %}btn-gradient{% else %}btn-glass{% endif %}">Rejected ({{ counts.rejected }})</a>
+    </div>
+    <form method="GET" action="{{ url_for('admin.companies') }}" class="d-flex gap-2">
+        {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+        <input type="search" name="q" value="{{ search }}" class="form-control form-control-dark" style="width: 240px;" placeholder="Search company or contact...">
+        <button type="submit" class="btn btn-glass btn-sm"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </form>
+</div>
+
+<div class="glass-card animate-fade-up">
+    {% if companies %}
+        <div class="table-responsive">
+            <table class="table-glass">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Contact</th>
+                        <th>Posts / Docs</th>
+                        <th>Verification</th>
+                        <th>Account</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in companies %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ c.company_logo or '/static/images/favicon.svg' }}" alt="" class="company-logo-sm">
+                                    <div>
+                                        <div class="fw-bold text-white">{{ c.company_name }}</div>
+                                        <div class="small text-info">{{ c.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="small text-secondary">
+                                <div class="text-white fw-semibold">{{ c.contact_person }}</div>
+                                <div>{{ c.phone or '—' }}</div>
+                            </td>
+                            <td>
+                                <span class="skill-tag">{{ c.post_count }} posts</span>
+                                <span class="skill-tag interest">{{ c.doc_count }} docs</span>
+                            </td>
+                            <td>
+                                <span class="status-pill {{ c.verification_status|status_class }}">{{ c.verification_status|title }}</span>
+                            </td>
+                            <td>
+                                <span class="status-pill status-{{ c.account_status }}">{{ c.account_status|title }}</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-gradient btn-sm" data-bs-toggle="modal" data-bs-target="#verifyModal{{ c.id }}">
+                                    <i class="fa-solid fa-shield-halved me-1"></i>Review
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-building"></i>
+            <h4>No companies found</h4>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block modals %}
+{% for c in companies %}
+<div class="modal fade modal-glass" id="verifyModal{{ c.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Verify Company: {{ c.company_name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6 small text-secondary">
+                        <div><strong class="text-white">Email:</strong> {{ c.email }}</div>
+                        <div><strong class="text-white">Contact Person:</strong> {{ c.contact_person }}</div>
+                        <div><strong class="text-white">Phone:</strong> {{ c.phone or '—' }}</div>
+                    </div>
+                    <div class="col-md-6 small text-secondary">
+                        <div><strong class="text-white">Website:</strong> {% if c.website %}<a href="{{ c.website }}" target="_blank">{{ c.website }}</a>{% else %}—{% endif %}</div>
+                        <div><strong class="text-white">Address:</strong> {{ c.address or '—' }}</div>
+                        <div><strong class="text-white">Registered:</strong> {{ c.created_at|format_date }}</div>
+                    </div>
+                    <div class="col-12 small text-secondary">
+                        <strong class="text-white">Description:</strong> {{ c.description or 'Not provided.' }}
+                    </div>
+                </div>
+
+                <div class="mb-3 p-3 rounded-4" style="background: rgba(9, 14, 40, 0.72); border: 1px solid var(--border-glass);">
+                    <div class="fw-bold small text-white mb-2"><i class="fa-solid fa-file-shield text-warning me-1"></i>Verification Documents ({{ c.documents|length }})</div>
+                    {% for d in c.documents %}
+                        <a href="{{ url_for('admin.download_company_doc', filename=d.file_path) }}" class="btn btn-glass btn-sm me-2 mb-1">
+                            <i class="fa-solid fa-download me-1"></i>{{ d.doc_type }} — {{ d.original_name }}
+                        </a>
+                    {% else %}
+                        <span class="small text-muted">No documents uploaded yet.</span>
+                    {% endfor %}
+                </div>
+
+                <form method="POST" action="{{ url_for('admin.verify_company', company_id=c.id) }}" class="mb-3">
+                    <label class="form-label-dark small">Rejection Reason / Verification Note</label>
+                    <textarea name="reason" rows="2" class="form-control form-control-dark mb-3" placeholder="Optional note if approving, required if rejecting...">{{ c.rejection_reason or '' }}</textarea>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" name="decision" value="approve" class="btn btn-gradient btn-sm px-3">
+                            <i class="fa-solid fa-circle-check me-1"></i>Approve Company
+                        </button>
+                        <button type="submit" name="decision" value="reject" class="btn btn-danger btn-sm px-3">
+                            <i class="fa-solid fa-circle-xmark me-1"></i>Reject Company
+                        </button>
+                    </div>
+                </form>
+
+                <hr class="border-secondary border-opacity-25">
+                <form method="POST" action="{{ url_for('admin.toggle_company_status', company_id=c.id) }}" class="d-flex align-items-center gap-2">
+                    <label class="small text-secondary fw-semibold">Account Status:</label>
+                    <select name="account_status" class="form-select form-select-dark py-1" style="width: 150px;">
+                        <option value="active" {% if c.account_status == 'active' %}selected{% endif %}>Active</option>
+                        <option value="inactive" {% if c.account_status == 'inactive' %}selected{% endif %}>Inactive</option>
+                        <option value="suspended" {% if c.account_status == 'suspended' %}selected{% endif %}>Suspended</option>
+                    </select>
+                    <button type="submit" class="btn btn-glass btn-sm">Update Status</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — {{ app_name }}{% endblock %}
+{% block page_heading %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left Summary Card -->
+    <div class="col-lg-4">
+        <div class="glass-card text-center animate-fade-up mb-4">
+            <div class="mb-3 position-relative d-inline-block">
+                {% if student.profile_photo %}
+                    <img src="{{ student.profile_photo }}" alt="{{ student.full_name }}" id="avatarPreviewImg" class="profile-avatar-xl">
+                {% else %}
+                    <div id="avatarPreviewImg" class="profile-avatar-xl">{{ student.full_name|initials }}</div>
+                {% endif %}
+            </div>
+
+            <h3 class="fw-extrabold mb-1">{{ student.full_name }}</h3>
+            <div class="text-info fw-semibold small mb-1">{{ student.degree or 'Student' }}</div>
+            <div class="text-secondary small mb-3">
+                <i class="fa-solid fa-building-columns me-1"></i>{{ student.college_name or 'Update your college name' }}
+            </div>
+
+            <div class="d-flex justify-content-center gap-3 small text-secondary mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+                <span><i class="fa-solid fa-calendar text-primary me-1"></i>Class of {{ student.graduation_year or '—' }}</span>
+                <span><i class="fa-solid fa-award text-warning me-1"></i>CGPA {{ student.cgpa or '—' }}</span>
+            </div>
+
+            <div class="text-start mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-secondary fw-semibold">Profile Completeness</span>
+                    <span class="text-info fw-bold">{{ profile_completion }}%</span>
+                </div>
+                <div class="progress-dark">
+                    <div class="progress-bar-glow" style="width: {{ profile_completion }}%;"></div>
+                </div>
+            </div>
+
+            <!-- Resume Status Box -->
+            <div class="p-3 rounded-4 text-start mb-3" style="background: rgba(9, 14, 40, 0.72); border: 1px solid var(--border-glass);">
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <i class="fa-solid fa-file-pdf fs-4 text-danger"></i>
+                        <div class="min-w-0">
+                            <div class="fw-bold small text-white">Resume</div>
+                            <div class="text-muted text-truncate" style="font-size: 0.74rem;">
+                                {{ student.resume_original_name or 'Not uploaded yet' }}
+                            </div>
+                        </div>
+                    </div>
+                    {% if student.resume_path %}
+                        <a href="{{ url_for('student.download_own_resume') }}" class="btn btn-glass btn-sm">
+                            <i class="fa-solid fa-download"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="text-start">
+                <div class="fw-bold small text-white mb-2">My Skills ({{ student_skills|length }})</div>
+                <div>
+                    {% for s in student_skills %}
+                        <span class="skill-tag">{{ s.name }}</span>
+                    {% else %}
+                        <span class="small text-muted">Select your technical skills on the right.</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if student.interests %}
+                <div class="text-start mt-3">
+                    <div class="fw-bold small text-white mb-2">Interests</div>
+                    <div>
+                        {% for item in student.interests.split(',') %}
+                            {% if item.strip() %}
+                                <span class="skill-tag interest">{{ item.strip() }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Editable Form -->
+    <div class="col-lg-8">
+        <div class="glass-card animate-fade-up">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title"><i class="fa-solid fa-user-pen text-info"></i> Edit Profile &amp; Skills</h3>
+                    <p class="section-subtitle">Changes immediately update your smart internship match scores.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('student.profile') }}" enctype="multipart/form-data" class="needs-validation" novalidate>
+                <div class="row g-3">
+                    <!-- Personal Details -->
+                    <div class="col-md-6">
+                        <label class="form-label-dark">Full Name *</label>
+                        <input type="text" name="full_name" class="form-control form-control-dark" value="{{ student.full_name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-dark">Email Address</label>
+                        <input type="email" class="form-control form-control-dark" value="{{ student.email }}" disabled>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-dark">Phone Number</label>
+                        <input type="tel" name="phone" class="form-control form-control-dark" value="{{ student.phone or '' }}" placeholder="+91 98765 43210">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-dark">Preferred Location</label>
+                        <input type="text" name="preferred_location" class="form-control form-control-dark" value="{{ student.preferred_location or '' }}" placeholder="Remote, Bengaluru, Chennai">
+                    </div>
+
+                    <!-- Education -->
+                    <div class="col-12 mt-4">
+                        <h6 class="fw-bold text-info mb-0"><i class="fa-solid fa-graduation-cap me-2"></i>Education Details</h6>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-dark">College Name</label>
+                        <input type="text" name="college_name" class="form-control form-control-dark" value="{{ student.college_name or '' }}" placeholder="VSB Engineering College, Karur">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-dark">Department</label>
+                        <input type="text" name="department" class="form-control form-control-dark" value="{{ student.department or '' }}" placeholder="Computer Science">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label-dark">Degree</label>
+                        <input type="text" name="degree" class="form-control form-control-dark" value="{{ student.degree or '' }}" placeholder="B.Sc Computer Science">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-dark">Graduation Year</label>
+                        <input type="number" name="graduation_year" class="form-control form-control-dark" min="2000" max="2035" value="{{ student.graduation_year or '' }}" placeholder="2027">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label-dark">CGPA (out of 10)</label>
+                        <input type="number" name="cgpa" step="0.01" min="0" max="10" class="form-control form-control-dark" value="{{ student.cgpa or '' }}" placeholder="8.90">
+                    </div>
+
+                    <!-- Bio & Interests -->
+                    <div class="col-12">
+                        <label class="form-label-dark">About / Career Objective</label>
+                        <textarea name="bio" rows="3" class="form-control form-control-dark" placeholder="Briefly describe your strengths, projects, and internship goals...">{{ student.bio or '' }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-dark">Interests (comma-separated)</label>
+                        <input type="text" name="interests" class="form-control form-control-dark" value="{{ student.interests or '' }}" placeholder="Web Development, AI & ML, Cloud Computing">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-dark">Preferred Domains (comma-separated)</label>
+                        <input type="text" name="preferred_domains" class="form-control form-control-dark" value="{{ student.preferred_domains or '' }}" placeholder="Software Development, Full Stack Development">
+                    </div>
+
+                    <!-- Uploads -->
+                    <div class="col-12 mt-4">
+                        <h6 class="fw-bold text-info mb-0"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Photo &amp; Resume Uploads</h6>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-dark">Profile Photo (PNG / JPG / WEBP)</label>
+                        <input type="file" id="profilePhotoInput" name="profile_photo" class="form-control form-control-dark" accept=".png,.jpg,.jpeg,.webp,.gif">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-dark">Resume (PDF / DOC / DOCX)</label>
+                        <input type="file" id="resumeFileInput" name="resume" class="form-control form-control-dark" accept=".pdf,.doc,.docx">
+                        <div class="form-text text-secondary" id="selectedResumeName">PDF, DOC, or DOCX (max 5 MB)</div>
+                    </div>
+
+                    <!-- Social Links -->
+                    <div class="col-md-4">
+                        <label class="form-label-dark">LinkedIn URL</label>
+                        <input type="url" name="linkedin_url" class="form-control form-control-dark" value="{{ student.linkedin_url or '' }}" placeholder="https://linkedin.com/in/...">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-dark">GitHub URL</label>
+                        <input type="url" name="github_url" class="form-control form-control-dark" value="{{ student.github_url or '' }}" placeholder="https://github.com/...">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-dark">Portfolio URL</label>
+                        <input type="url" name="portfolio_url" class="form-control form-control-dark" value="{{ student.portfolio_url or '' }}" placeholder="https://...">
+                    </div>
+
+                    <!-- Technical Skills Multi-Select Chips -->
+                    <div class="col-12 mt-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <h6 class="fw-bold text-info mb-0"><i class="fa-solid fa-code me-2"></i>Technical Skills</h6>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill bg-primary" id="selectedSkillCount">{{ owned_skill_ids|length }} selected</span>
+                                <input type="search" id="skillSearchInput" class="form-control form-control-dark py-1 px-3" style="width: 190px; font-size: 0.8rem;" placeholder="Filter skills...">
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-4" style="background: rgba(8, 12, 36, 0.72); border: 1px solid var(--border-glass); max-height: 300px; overflow-y: auto;">
+                            {% for category, cat_skills in skills_by_category.items() %}
+                                <div class="mb-3">
+                                    <div class="small fw-bold text-muted text-uppercase mb-2" style="letter-spacing: 0.06em; font-size: 0.7rem;">{{ category }}</div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        {% for s in cat_skills %}
+                                            <label class="skill-picker-chip">
+                                                <input type="checkbox" name="skills" value="{{ s.id }}" {% if s.id in owned_skill_ids %}checked{% endif %}>
+                                                <span><i class="fa-solid fa-check small"></i>{{ s.name }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{{ url_for('student.recommendations') }}" class="btn btn-glass">View Recommendations</a>
+                    <button type="submit" class="btn btn-gradient px-4">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Profile Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

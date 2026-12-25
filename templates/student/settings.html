@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Settings — {{ app_name }}{% endblock %}
+{% block page_heading %}Account Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="glass-card animate-fade-up">
+            <h3 class="section-title mb-3"><i class="fa-solid fa-sliders text-info"></i> Career Preferences</h3>
+            <form method="POST" action="{{ url_for('student.settings') }}">
+                <input type="hidden" name="action" value="preferences">
+                <div class="mb-3">
+                    <label class="form-label-dark">Preferred Domains (comma-separated)</label>
+                    <input type="text" name="preferred_domains" class="form-control form-control-dark" value="{{ student.preferred_domains or '' }}" placeholder="Software Development, Full Stack Development">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-dark">Preferred Location</label>
+                    <input type="text" name="preferred_location" class="form-control form-control-dark" value="{{ student.preferred_location or '' }}" placeholder="Remote, Bengaluru, Chennai">
+                </div>
+                <button type="submit" class="btn btn-gradient"><i class="fa-solid fa-floppy-disk"></i> Save Preferences</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="glass-card animate-fade-up">
+            <h3 class="section-title mb-3"><i class="fa-solid fa-lock text-warning"></i> Change Password</h3>
+            <form method="POST" action="{{ url_for('student.settings') }}" class="needs-validation" novalidate>
+                <input type="hidden" name="action" value="password">
+                <div class="mb-3">
+                    <label class="form-label-dark">Current Password</label>
+                    <input type="password" name="current_password" class="form-control form-control-dark" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-dark">New Password</label>
+                    <input type="password" name="new_password" class="form-control form-control-dark" minlength="6" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-dark">Confirm New Password</label>
+                    <input type="password" name="confirm_password" class="form-control form-control-dark" minlength="6" required>
+                </div>
+                <button type="submit" class="btn btn-gradient"><i class="fa-solid fa-shield-halved"></i> Update Password</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

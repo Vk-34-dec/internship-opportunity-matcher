@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — {{ app_name }}{% endblock %}
+{% block page_heading %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<div class="hero-banner mb-4 animate-fade-up">
+    <img src="{{ url_for('static', filename='images/dashboard-banner.jpg') }}" alt="Admin Hero" class="hero-banner-bg">
+    <div class="hero-banner-content">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(168, 85, 247, 0.2); border: 1px solid rgba(168, 85, 247, 0.45); font-size: 0.76rem; font-weight: 700; color: #e9d5ff;">
+            <i class="fa-solid fa-shield-halved"></i> Three-Role Command Center
+        </div>
+        <h2 class="fs-2">Welcome, {{ admin.full_name }}!</h2>
+        <p>Verify companies, approve pending internship posts, monitor applications, and track platform analytics.</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a href="{{ url_for('admin.approvals') }}" class="btn btn-gradient btn-sm px-3 py-2">
+                <i class="fa-solid fa-clipboard-check"></i> Review Approvals ({{ totals.pending_approvals }})
+            </a>
+            <a href="{{ url_for('admin.companies') }}" class="btn btn-glass btn-sm px-3 py-2">
+                <i class="fa-solid fa-building-shield"></i> Verify Companies ({{ totals.pending_companies }})
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 6 Admin KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card stat-blue flex-column align-items-start gap-2">
+            <div class="stat-icon" style="width:42px;height:42px;font-size:1.1rem;"><i class="fa-solid fa-users"></i></div>
+            <div>
+                <div class="stat-label">Students</div>
+                <div class="stat-value fs-2">{{ totals.total_students }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card stat-purple flex-column align-items-start gap-2">
+            <div class="stat-icon" style="width:42px;height:42px;font-size:1.1rem;"><i class="fa-solid fa-building"></i></div>
+            <div>
+                <div class="stat-label">Companies</div>
+                <div class="stat-value fs-2">{{ totals.total_companies }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card stat-blue flex-column align-items-start gap-2">
+            <div class="stat-icon" style="width:42px;height:42px;font-size:1.1rem;"><i class="fa-solid fa-briefcase"></i></div>
+            <div>
+                <div class="stat-label">Internships</div>
+                <div class="stat-value fs-2">{{ totals.total_internships }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card stat-orange flex-column align-items-start gap-2">
+            <div class="stat-icon" style="width:42px;height:42px;font-size:1.1rem;"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div>
+                <div class="stat-label">Pending</div>
+                <div class="stat-value fs-2">{{ totals.pending_approvals }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card stat-green flex-column align-items-start gap-2">
+            <div class="stat-icon" style="width:42px;height:42px;font-size:1.1rem;"><i class="fa-solid fa-file-lines"></i></div>
+            <div>
+                <div class="stat-label">Applications</div>
+                <div class="stat-value fs-2">{{ totals.total_applications }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card stat-rose flex-column align-items-start gap-2">
+            <div class="stat-icon" style="width:42px;height:42px;font-size:1.1rem;"><i class="fa-solid fa-star"></i></div>
+            <div>
+                <div class="stat-label">Shortlisted</div>
+                <div class="stat-value fs-2">{{ totals.shortlisted_students }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analytics Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="glass-card h-100">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title"><i class="fa-solid fa-chart-column text-info"></i> Internships by Domain</h3>
+                    <p class="section-subtitle">Distribution across tech tracks</p>
+                </div>
+                <a href="{{ url_for('admin.analytics') }}" class="btn btn-glass btn-sm">Full Analytics</a>
+            </div>
+            <div style="height: 260px;"><canvas id="adminDomainChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="glass-card h-100">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title"><i class="fa-solid fa-chart-pie text-warning"></i> Application Statuses</h3>
+                    <p class="section-subtitle">Live hiring funnel breakdown</p>
+                </div>
+            </div>
+            <div style="height: 260px;"><canvas id="adminStatusChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Row: Recent Applications + Audit Logs -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="glass-card h-100">
+            <div class="section-header">
+                <h3 class="section-title"><i class="fa-solid fa-clock-rotate-left text-info"></i> Recent Applications</h3>
+                <a href="{{ url_for('admin.applications') }}" class="btn btn-glass btn-sm">Monitor All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table-glass">
+                    <thead>
+                        <tr><th>Student</th><th>Internship</th><th>Match</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for row in recent_applications %}
+                            <tr>
+                                <td><div class="fw-bold text-white small">{{ row.student_name }}</div></td>
+                                <td>
+                                    <div class="fw-semibold small text-white">{{ row.internship_title }}</div>
+                                    <div class="text-info" style="font-size: 0.72rem;">{{ row.company_name }}</div>
+                                </td>
+                                <td><span class="match-badge {{ row.match_percentage|match_badge_class }}">{{ row.match_percentage|round|int }}%</span></td>
+                                <td><span class="status-pill {{ row.status|status_class }}">{{ row.status }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="glass-card h-100">
+            <div class="section-header">
+                <h3 class="section-title"><i class="fa-solid fa-list-check text-warning"></i> Recent Audit Logs</h3>
+                <a href="{{ url_for('admin.logs') }}" class="btn btn-glass btn-sm">View All</a>
+            </div>
+            {% if recent_logs %}
+                <div class="d-flex flex-column gap-2">
+                    {% for l in recent_logs %}
+                        <div class="p-2 px-3 rounded-3" style="background: rgba(9, 14, 40, 0.65); border: 1px solid var(--border-glass);">
+                            <div class="d-flex justify-content-between small">
+                                <strong class="text-info">{{ l.action }}</strong>
+                                <span class="text-muted" style="font-size: 0.72rem;">{{ l.created_at|timeago }}</span>
+                            </div>
+                            <div class="text-secondary" style="font-size: 0.78rem;">{{ l.details }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No admin actions logged yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const domainData = {{ domain_chart|tojson }};
+    const statusData = {{ status_chart|tojson }};
+    if (window.MatcherCharts) {
+        MatcherCharts.createBarChart("adminDomainChart", domainData.labels, domainData.values, "Internships");
+        MatcherCharts.createDoughnutChart("adminStatusChart", statusData.labels, statusData.values);
+    }
+</script>
+{% endblock %}

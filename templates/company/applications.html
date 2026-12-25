@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Applicants — {{ app_name }}{% endblock %}
+{% block page_heading %}Applicant Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-4 animate-fade-up">
+    <a href="{{ url_for('company.applications') }}" class="btn btn-sm {% if not status_filter %}btn-gradient{% else %}btn-glass{% endif %}">All</a>
+    {% for st in statuses %}
+        <a href="{{ url_for('company.applications', status=st, q=search) }}" class="btn btn-sm {% if status_filter == st %}btn-gradient{% else %}btn-glass{% endif %}">
+            {{ st }} ({{ status_counts.get(st, 0) }})
+        </a>
+    {% endfor %}
+</div>
+
+<div class="glass-card animate-fade-up">
+    <div class="section-header">
+        <div>
+            <h2 class="section-title"><i class="fa-solid fa-user-check text-info"></i> Applicants to {{ company.company_name }} ({{ applications|length }})</h2>
+            <p class="section-subtitle">Sorted by highest skill match. Updating status immediately notifies the student.</p>
+        </div>
+        <form method="GET" action="{{ url_for('company.applications') }}" class="d-flex gap-2">
+            {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+            <input type="search" name="q" value="{{ search }}" class="form-control form-control-dark" style="width: 230px;" placeholder="Student or internship...">
+            <button type="submit" class="btn btn-glass btn-sm"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+    </div>
+
+    {% if applications %}
+        <div class="table-responsive">
+            <table class="table-glass">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Role</th>
+                        <th>Match %</th>
+                        <th>Resume</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in applications %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if row.profile_photo %}
+                                        <img src="{{ row.profile_photo }}" class="avatar-sm" alt="">
+                                    {% else %}
+                                        <div class="avatar-sm">{{ row.student_name|initials }}</div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-bold text-white">{{ row.student_name }}</div>
+                                        <div class="small text-secondary">{{ row.degree or 'Student' }} &middot; CGPA {{ row.cgpa or '—' }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold small text-white">{{ row.internship_title }}</div>
+                                <div class="small text-muted">{{ row.applied_at|format_date }}</div>
+                            </td>
+                            <td><span class="match-badge {{ row.match_percentage|match_badge_class }}">{{ row.match_percentage|round|int }}%</span></td>
+                            <td>
+                                {% if row.resolved_resume_path %}
+                                    <a href="{{ url_for('company.download_applicant_resume', filename=row.resolved_resume_path) }}" class="btn btn-glass btn-sm">
+                                        <i class="fa-solid fa-file-arrow-down text-info"></i> Resume
+                                    </a>
+                                {% else %}
+                                    <span class="small text-muted">None</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="status-pill {{ row.status|status_class }}">{{ row.status }}</span></td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-gradient btn-sm" data-bs-toggle="modal" data-bs-target="#appModal{{ row.id }}">
+                                    Review
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-user-slash"></i>
+            <h4>No applicants found</h4>
+            <p>Students will appear here once they apply to your approved internships.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block modals %}
+{% for row in applications %}
+<div class="modal fade modal-glass" id="appModal{{ row.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('company.update_application_status', app_id=row.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Review Applicant</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="p-3 rounded-4 mb-3" style="background: rgba(9, 14, 40, 0.72); border: 1px solid var(--border-glass);">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-bold text-white">{{ row.student_name }}</div>
+                                <div class="small text-info">{{ row.student_email }}</div>
+                                <div class="small text-secondary">{{ row.college_name or '' }} &middot; {{ row.degree or '' }} (CGPA {{ row.cgpa or '—' }})</div>
+                            </div>
+                            <span class="match-badge {{ row.match_percentage|match_badge_class }}">{{ row.match_percentage|round|int }}%</span>
+                        </div>
+                        <div class="mt-2">
+                            {% for s in row.student_skills[:8] %}
+                                <span class="skill-tag">{{ s }}</span>
+                            {% endfor %}
+                        </div>
+                        {% if row.cover_letter %}
+                            <div class="small text-light mt-2 pt-2 border-top border-secondary border-opacity-25">
+                                <strong>Cover Note:</strong> {{ row.cover_letter }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-dark">Decision / Status</label>
+                        <select name="status" class="form-select form-select-dark">
+                            {% for st in statuses %}
+                                <option value="{{ st }}" {% if row.status == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label-dark">Message / Interview Note (sent to student)</label>
+                        <textarea name="admin_notes" rows="3" class="form-control form-control-dark" placeholder="Share next round details or feedback...">{{ row.admin_notes or '' }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-gradient btn-sm">Update &amp; Notify Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

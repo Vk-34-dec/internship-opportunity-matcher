@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration — {{ app_name }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+    <div class="app-bg" aria-hidden="true"></div>
+
+    <div class="auth-wrapper">
+        <div class="auth-shell animate-fade-up">
+            <div class="auth-hero">
+                <div>
+                    <div class="auth-brand-badge">
+                        <img src="{{ url_for('static', filename='images/favicon.svg') }}" alt="Logo">
+                    </div>
+                    <h1 class="auth-hero-title">Start Your <span>Career</span> Journey</h1>
+                    <div class="auth-hero-sub">Smart Matching for College Students</div>
+                </div>
+                <img src="{{ url_for('static', filename='images/hero-student.jpg') }}"
+                     alt="Student coder illustration" class="auth-illustration">
+                <div class="auth-tagline-quote">&ldquo;Find Your Perfect Internship!&rdquo;</div>
+            </div>
+
+            <div class="auth-form-panel">
+                <h2 class="fw-bold fs-4 text-center mb-1">Create Student Account</h2>
+                <p class="text-center text-secondary small mb-4">Join to receive personalized skill-matched internships.</p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-glass alert-glass-{{ category }} alert-dismissible fade show py-2 mb-3" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('auth.register') }}" class="needs-validation" novalidate>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label-dark">Full Name *</label>
+                            <div class="input-icon-wrap">
+                                <i class="fa-solid fa-user input-left-icon"></i>
+                                <input type="text" class="form-control form-control-dark" name="full_name"
+                                       value="{{ form.get('full_name', '') }}" placeholder="e.g., Vignesh S" required minlength="2">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label-dark">Email Address *</label>
+                            <div class="input-icon-wrap">
+                                <i class="fa-solid fa-envelope input-left-icon"></i>
+                                <input type="email" class="form-control form-control-dark" name="email"
+                                       value="{{ form.get('email', '') }}" placeholder="you@college.edu" required>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label-dark">Phone Number</label>
+                            <div class="input-icon-wrap">
+                                <i class="fa-solid fa-phone input-left-icon"></i>
+                                <input type="tel" class="form-control form-control-dark" name="phone"
+                                       value="{{ form.get('phone', '') }}" placeholder="+91 98765 43210">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label-dark">Degree</label>
+                            <input type="text" class="form-control form-control-dark" name="degree"
+                                   value="{{ form.get('degree', 'B.Sc Computer Science') }}" placeholder="B.Sc Computer Science">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label-dark">College Name</label>
+                            <div class="input-icon-wrap">
+                                <i class="fa-solid fa-building-columns input-left-icon"></i>
+                                <input type="text" class="form-control form-control-dark" name="college_name"
+                                       value="{{ form.get('college_name', '') }}" placeholder="Your college or university">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label-dark">Password *</label>
+                            <div class="input-icon-wrap">
+                                <i class="fa-solid fa-lock input-left-icon"></i>
+                                <input type="password" class="form-control form-control-dark" id="regPw" name="password"
+                                       placeholder="Min 6 chars" minlength="6" required>
+                                <button type="button" class="pw-toggle-btn" data-toggle-password="regPw"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label-dark">Confirm Password *</label>
+                            <div class="input-icon-wrap">
+                                <i class="fa-solid fa-shield input-left-icon"></i>
+                                <input type="password" class="form-control form-control-dark" id="regPwConfirm" name="confirm_password"
+                                       placeholder="Repeat password" minlength="6" required>
+                                <button type="button" class="pw-toggle-btn" data-toggle-password="regPwConfirm"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient w-100 py-2 mt-4">
+                        <i class="fa-solid fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+
+                <p class="text-center small text-secondary mt-4 mb-0">
+                    Already registered? <a href="{{ url_for('auth.login') }}" class="fw-bold text-info">Login Here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}{{ internship.title }} — {{ app_name }}{% endblock %}
+{% block page_heading %}Internship Details{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('student.internships') }}" class="btn btn-glass btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Back to Internships
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Main Detail Card -->
+    <div class="col-lg-8">
+        <div class="glass-card p-0 overflow-hidden mb-4 animate-fade-up">
+            <div class="position-relative" style="height: 210px;">
+                <img src="{{ internship.banner_image or '/static/images/companies/campus-1.jpg' }}" alt="{{ internship.company_name }}" class="w-100 h-100 object-fit-cover">
+                <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(6,10,31,0.2), rgba(11,17,50,0.96));"></div>
+                <div class="position-absolute bottom-0 start-0 end-0 p-4 d-flex align-items-end gap-3">
+                    <div class="company-logo-box" style="width: 68px; height: 68px;">
+                        <img src="{{ internship.company_logo or '/static/images/favicon.svg' }}" alt="{{ internship.company_name }}">
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                        <span class="domain-chip mb-2 d-inline-block">{{ internship.domain }}</span>
+                        <h2 class="fw-extrabold fs-3 mb-1">{{ internship.title }}</h2>
+                        <div class="text-info fw-semibold">{{ internship.company_name }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4">
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-4 h-100" style="background: rgba(9, 14, 40, 0.7); border: 1px solid var(--border-glass);">
+                            <div class="small text-muted"><i class="fa-solid fa-location-dot text-info me-1"></i>Location</div>
+                            <div class="fw-bold small mt-1">{{ internship.location }} ({{ internship.work_mode }})</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-4 h-100" style="background: rgba(9, 14, 40, 0.7); border: 1px solid var(--border-glass);">
+                            <div class="small text-muted"><i class="fa-regular fa-clock text-primary me-1"></i>Duration</div>
+                            <div class="fw-bold small mt-1">{{ internship.duration }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-4 h-100" style="background: rgba(9, 14, 40, 0.7); border: 1px solid var(--border-glass);">
+                            <div class="small text-muted"><i class="fa-solid fa-wallet text-success me-1"></i>Stipend</div>
+                            <div class="fw-bold small text-success mt-1">{{ internship.stipend_display }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-4 h-100" style="background: rgba(9, 14, 40, 0.7); border: 1px solid var(--border-glass);">
+                            <div class="small text-muted"><i class="fa-solid fa-users text-warning me-1"></i>Openings</div>
+                            <div class="fw-bold small mt-1">{{ internship.openings }} seats</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-2">About the Internship</h5>
+                <p class="text-secondary mb-4" style="line-height: 1.7;">{{ internship.description }}</p>
+
+                {% if responsibilities %}
+                    <h5 class="fw-bold mb-2">Key Responsibilities</h5>
+                    <ul class="text-secondary mb-4 ps-3" style="line-height: 1.8;">
+                        {% for line in responsibilities %}
+                            <li>{{ line }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <h5 class="fw-bold mb-2">Eligibility Criteria</h5>
+                <p class="text-secondary mb-2">{{ internship.eligibility }}</p>
+                <div class="d-flex flex-wrap gap-3 small text-secondary mb-4">
+                    {% if internship.min_cgpa and internship.min_cgpa > 0 %}
+                        <span><i class="fa-solid fa-award text-warning me-1"></i>Minimum CGPA: <strong class="text-white">{{ internship.min_cgpa }}</strong></span>
+                    {% endif %}
+                    {% if internship.application_deadline %}
+                        <span><i class="fa-regular fa-calendar-check text-info me-1"></i>Apply by: <strong class="text-white">{{ internship.application_deadline|format_date }}</strong></span>
+                    {% endif %}
+                </div>
+
+                <!-- Required Skill Matching Breakdown -->
+                <div class="p-4 rounded-4" style="background: rgba(9, 14, 40, 0.72); border: 1px solid var(--border-glass);">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-code text-info me-2"></i>Skill Breakdown</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="small fw-bold text-success mb-2">
+                                <i class="fa-solid fa-circle-check me-1"></i>Matching Skills ({{ match.matched_skills|length }})
+                            </div>
+                            {% for s in match.matched_skills %}
+                                <span class="skill-tag matched"><i class="fa-solid fa-check"></i>{{ s }}</span>
+                            {% else %}
+                                <span class="small text-muted">None matched yet — update your profile skills.</span>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="small fw-bold text-danger mb-2">
+                                <i class="fa-solid fa-circle-xmark me-1"></i>Missing Skills ({{ match.missing_skills|length }})
+                            </div>
+                            {% for s in match.missing_skills %}
+                                <span class="skill-tag missing"><i class="fa-solid fa-plus"></i>{{ s }}</span>
+                            {% else %}
+                                <span class="small text-success fw-semibold">Awesome! You meet every required skill!</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Sticky Match Score & Apply Card -->
+    <div class="col-lg-4">
+        <div class="glass-card mb-4 text-center animate-fade-up" id="apply">
+            <h5 class="fw-bold mb-3">Your Skill Match Score</h5>
+            <div class="match-ring mb-3" style="--pct: {{ match.match_percentage }}; --ring-color: {{ match.accent_color }};">
+                <span class="match-ring-text">{{ match.match_display }}%</span>
+            </div>
+            <span class="match-badge {{ match.badge_class }} mb-2">{{ match.tier }}</span>
+            <p class="small text-secondary mt-2 mb-3">
+                You match <strong class="text-white">{{ match.matched_count }}</strong> of
+                <strong class="text-white">{{ match.total_required }}</strong> required skills.
+            </p>
+            <div class="small text-muted p-2 rounded-3 mb-4" style="background: rgba(255,255,255,0.04); font-family: monospace;">
+                ({{ match.matched_count }} / {{ match.total_required }}) &times; 100 = {{ match.match_display }}%
+            </div>
+
+            {% if existing_app %}
+                <div class="alert alert-glass alert-glass-info text-start mb-3">
+                    <div class="fw-bold"><i class="fa-solid fa-check-circle me-1"></i>Already Applied</div>
+                    <div class="small mt-1">Status: <strong>{{ existing_app.status }}</strong> &middot; Applied on {{ existing_app.applied_at|format_date }}</div>
+                </div>
+                <a href="{{ url_for('student.applications') }}" class="btn btn-glass w-100">
+                    Track Application Status
+                </a>
+            {% else %}
+                <form method="POST" action="{{ url_for('student.apply_internship', internship_id=internship.id) }}" class="text-start">
+                    <div class="mb-3">
+                        <label class="form-label-dark small">Short Cover Note (Optional)</label>
+                        <textarea name="cover_letter" rows="3" class="form-control form-control-dark" placeholder="Highlight a project or reason why you're excited for this role..."></textarea>
+                    </div>
+                    {% if not student.resume_path %}
+                        <div class="small text-warning mb-3">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i>No resume uploaded yet. <a href="{{ url_for('student.profile') }}" class="text-info fw-bold">Upload one</a> for higher shortlist chances.
+                        </div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-gradient w-100 py-2">
+                        <i class="fa-solid fa-paper-plane"></i> Submit Application
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        {% if similar %}
+            <div class="glass-card">
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-layer-group text-info me-2"></i>Similar Internships</h6>
+                {% for sim in similar %}
+                    <a href="{{ url_for('student.internship_detail', internship_id=sim.id) }}" class="d-flex align-items-center gap-3 p-2 rounded-3 mb-2 text-white" style="background: rgba(9, 14, 40, 0.55); border: 1px solid var(--border-glass);">
+                        <img src="{{ sim.company_logo or '/static/images/favicon.svg' }}" alt="" class="company-logo-sm">
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="fw-bold small text-truncate">{{ sim.title }}</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">{{ sim.company_name }}</div>
+                        </div>
+                        <span class="match-badge {{ sim.match.badge_class }}" style="font-size: 0.7rem; padding: 3px 8px;">{{ sim.match.match_display }}%</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+<header class="topbar">
+    <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <h1 class="topbar-page-title">{% block page_heading %}Dashboard{% endblock %}</h1>
+    </div>
+
+    {% if nav_role == 'student' %}
+    <form class="topbar-search d-none d-lg-block" action="{{ url_for('student.internships') }}" method="GET">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" name="q" placeholder="Search internships, companies..." value="{{ request.args.get('q', '') }}">
+    </form>
+    {% elif nav_role == 'company' %}
+    <form class="topbar-search d-none d-lg-block" action="{{ url_for('company.applications') }}" method="GET">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" name="q" placeholder="Search applicants..." value="{{ request.args.get('q', '') }}">
+    </form>
+    {% else %}
+    <form class="topbar-search d-none d-lg-block" action="{{ url_for('admin.users') }}" method="GET">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" name="q" placeholder="Search students by name or college..." value="{{ request.args.get('q', '') }}">
+    </form>
+    {% endif %}
+
+    <div class="topbar-right">
+        <!-- Notifications Dropdown -->
+        <div class="dropdown">
+            <button class="icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                <i class="fa-regular fa-bell"></i>
+                {% if unread_count > 0 %}
+                    <span class="notif-dot" id="notifBadge">{{ unread_count if unread_count < 10 else '9+' }}</span>
+                {% endif %}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end glass-dropdown notif-dropdown">
+                <div class="d-flex justify-content-between align-items-center px-2 pb-2 mb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="fw-bold small text-white">Notifications</span>
+                    {% if unread_count > 0 %}
+                        <button type="button" id="markAllReadBtn" class="btn btn-link btn-sm p-0 text-info text-decoration-none">Mark all read</button>
+                    {% else %}
+                        <span class="small text-secondary">All caught up</span>
+                    {% endif %}
+                </div>
+                {% if nav_notifications %}
+                    {% for n in nav_notifications %}
+                        <a href="{{ n.link or '#' }}" class="notif-item {% if not n.is_read %}unread{% endif %}">
+                            <div class="notif-item-title">{{ n.title }}</div>
+                            <div class="notif-item-msg">{{ n.message }}</div>
+                            <div class="notif-item-time"><i class="fa-regular fa-clock me-1"></i>{{ n.created_at|timeago }}</div>
+                        </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4 text-secondary small">
+                        <i class="fa-regular fa-bell-slash d-block fs-4 mb-2 opacity-50"></i>
+                        No notifications yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- User Profile Dropdown -->
+        {% set display_name = (nav_user.company_name if nav_role == 'company' and nav_user else (nav_user.full_name if nav_user else session.get('full_name', 'User'))) %}
+        {% set display_avatar = (nav_user.company_logo if nav_role == 'company' and nav_user else (nav_user.profile_photo if nav_user and nav_user.get('profile_photo') else None)) %}
+        <div class="dropdown">
+            <button class="user-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                {% if display_avatar %}
+                    <img src="{{ display_avatar }}" alt="Avatar" class="avatar-sm" style="{% if nav_role == 'company' %}background:#fff;padding:3px;object-fit:contain;{% endif %}">
+                {% else %}
+                    <div class="avatar-sm">{{ display_name|initials }}</div>
+                {% endif %}
+                <div class="user-pill-info text-start">
+                    <div class="user-pill-name">{{ display_name }}</div>
+                    <div class="user-pill-role">
+                        {% if nav_role == 'admin' %}Administrator{% elif nav_role == 'company' %}Company Owner{% else %}{{ nav_user.degree if nav_user and nav_user.get('degree') else 'Student' }}{% endif %}
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-down small text-secondary ms-1"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end glass-dropdown">
+                {% if nav_role == 'student' %}
+                    <li><a class="dropdown-item" href="{{ url_for('student.profile') }}"><i class="fa-solid fa-user-graduate me-2 text-info"></i>My Profile</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('student.applications') }}"><i class="fa-solid fa-paper-plane me-2 text-primary"></i>My Applications</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('student.settings') }}"><i class="fa-solid fa-gear me-2 text-secondary"></i>Settings</a></li>
+                {% elif nav_role == 'company' %}
+                    <li><a class="dropdown-item" href="{{ url_for('company.dashboard') }}"><i class="fa-solid fa-gauge-high me-2 text-info"></i>Dashboard</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('company.profile') }}"><i class="fa-solid fa-building me-2 text-primary"></i>Company Profile</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('company.applications') }}"><i class="fa-solid fa-user-check me-2 text-success"></i>Applicants</a></li>
+                {% else %}
+                    <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge-high me-2 text-info"></i>Admin Dashboard</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('admin.companies') }}"><i class="fa-solid fa-building-shield me-2 text-warning"></i>Companies</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('admin.approvals') }}"><i class="fa-solid fa-clipboard-check me-2 text-success"></i>Approvals Queue</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('admin.settings') }}"><i class="fa-solid fa-gear me-2 text-secondary"></i>Settings</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+            </ul>
+        </div>
+    </div>
+</header>

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Internship Approvals — {{ app_name }}{% endblock %}
+{% block page_heading %}Internship Approval Queue{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-4 animate-fade-up">
+    <a href="{{ url_for('admin.approvals', status='pending') }}" class="btn btn-sm {% if status_filter == 'pending' %}btn-gradient{% else %}btn-glass{% endif %}">Pending ({{ counts.pending }})</a>
+    <a href="{{ url_for('admin.approvals', status='correction_requested') }}" class="btn btn-sm {% if status_filter == 'correction_requested' %}btn-gradient{% else %}btn-glass{% endif %}">Corrections ({{ counts.correction_requested }})</a>
+    <a href="{{ url_for('admin.approvals', status='approved') }}" class="btn btn-sm {% if status_filter == 'approved' %}btn-gradient{% else %}btn-glass{% endif %}">Approved ({{ counts.approved }})</a>
+    <a href="{{ url_for('admin.approvals', status='rejected') }}" class="btn btn-sm {% if status_filter == 'rejected' %}btn-gradient{% else %}btn-glass{% endif %}">Rejected ({{ counts.rejected }})</a>
+    <a href="{{ url_for('admin.approvals', status='all') }}" class="btn btn-sm {% if status_filter == 'all' %}btn-gradient{% else %}btn-glass{% endif %}">All</a>
+</div>
+
+{% if internships %}
+    <div class="d-flex flex-column gap-3">
+        {% for item in internships %}
+            <div class="glass-card animate-fade-up">
+                <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <img src="{{ item.company_logo or '/static/images/favicon.svg' }}" alt="" class="company-logo-sm">
+                            <div>
+                                <h3 class="fs-5 fw-bold mb-0">{{ item.title }}</h3>
+                                <div class="small text-info">{{ item.company_name }} &middot; {{ item.domain }} &middot; {{ item.location }} ({{ item.work_mode }})</div>
+                            </div>
+                            <span class="status-pill {{ item.approval_status|status_class }} ms-auto">
+                                {{ item.approval_status|approval_label }}
+                            </span>
+                        </div>
+                        <p class="small text-secondary mb-2">{{ item.description }}</p>
+                        <div class="small text-secondary mb-2">
+                            <strong class="text-white">Eligibility:</strong> {{ item.eligibility }}
+                            &nbsp;|&nbsp; <strong class="text-success">{{ item.stipend_display }}</strong>
+                            &nbsp;|&nbsp; {{ item.duration }} &middot; {{ item.openings }} openings
+                        </div>
+                        <div>
+                            {% for s in item.required_skills %}
+                                <span class="skill-tag">{{ s }}</span>
+                            {% endfor %}
+                        </div>
+                        {% if item.admin_feedback %}
+                            <div class="small text-warning mt-2"><i class="fa-solid fa-comment-dots me-1"></i>Previous Feedback: {{ item.admin_feedback }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex-shrink-0" style="min-width: 280px;">
+                        <form method="POST" action="{{ url_for('admin.review_internship', internship_id=item.id) }}">
+                            <label class="form-label-dark small">Admin Review Feedback</label>
+                            <textarea name="admin_feedback" rows="2" class="form-control form-control-dark mb-2" placeholder="Optional note or required corrections..."></textarea>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" name="decision" value="approved" class="btn btn-gradient btn-sm flex-grow-1">
+                                    <i class="fa-solid fa-check"></i> Approve
+                                </button>
+                                <button type="submit" name="decision" value="correction_requested" class="btn btn-glass btn-sm flex-grow-1 text-warning">
+                                    <i class="fa-solid fa-pen"></i> Request Fix
+                                </button>
+                                <button type="submit" name="decision" value="rejected" class="btn btn-danger btn-sm flex-grow-1">
+                                    <i class="fa-solid fa-xmark"></i> Reject
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="glass-card empty-state">
+        <i class="fa-solid fa-clipboard-check"></i>
+        <h4>Queue is all clear!</h4>
+        <p>No internships currently in the '{{ status_filter|replace('_', ' ') }}' state.</p>
+    </div>
+{% endif %}
+{% endblock %}

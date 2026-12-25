@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}Company Dashboard — {{ app_name }}{% endblock %}
+{% block page_heading %}Company Dashboard{% endblock %}
+
+{% block content %}
+<!-- Verification Status Banner -->
+{% if company.verification_status == 'pending' %}
+<div class="alert alert-glass alert-glass-warning d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+    <div>
+        <i class="fa-solid fa-clock me-2"></i>
+        <strong>Verification Pending:</strong> Your company account is currently under Admin review. Upload verification documents in your profile to speed up approval. Once approved, you can post internships!
+    </div>
+    <a href="{{ url_for('company.profile') }}" class="btn btn-glass btn-sm">Upload Documents</a>
+</div>
+{% elif company.verification_status == 'rejected' %}
+<div class="alert alert-glass alert-glass-danger d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+    <div>
+        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+        <strong>Verification Rejected:</strong> {{ company.rejection_reason or 'Please update your company documents and contact the administrator.' }}
+    </div>
+    <a href="{{ url_for('company.profile') }}" class="btn btn-glass btn-sm">Update Profile</a>
+</div>
+{% endif %}
+
+<!-- Hero Banner -->
+<div class="hero-banner mb-4 animate-fade-up">
+    <img src="{{ url_for('static', filename='images/dashboard-banner.jpg') }}" alt="Company Banner" class="hero-banner-bg">
+    <div class="hero-banner-content d-flex align-items-center gap-3">
+        <div class="company-logo-box" style="width: 68px; height: 68px;">
+            <img src="{{ company.company_logo or '/static/images/favicon.svg' }}" alt="{{ company.company_name }}">
+        </div>
+        <div>
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.35); font-size: 0.74rem; font-weight: 700; color: #7dd3fc;">
+                <i class="fa-solid {% if company.verification_status == 'approved' %}fa-circle-check text-success{% else %}fa-clock text-warning{% endif %}"></i>
+                {{ company.verification_status|title }} Company
+            </div>
+            <h2 class="fs-2 mb-1">{{ company.company_name }}</h2>
+            <p>Contact: {{ company.contact_person }} &middot; Post roles, review matched applicants &amp; build your campus pipeline.</p>
+        </div>
+    </div>
+</div>
+
+<!-- 5 KPI Gradient Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl">
+        <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="fa-solid fa-briefcase"></i></div>
+            <div>
+                <div class="stat-label">Total Posts</div>
+                <div class="stat-value">{{ stats.total_posts or 0 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="stat-card stat-orange">
+            <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div>
+                <div class="stat-label">Pending Approval</div>
+                <div class="stat-value">{{ stats.pending_posts or 0 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+                <div class="stat-label">Approved</div>
+                <div class="stat-value">{{ stats.approved_posts or 0 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="stat-card stat-purple">
+            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+            <div>
+                <div class="stat-label">Applications</div>
+                <div class="stat-value">{{ stats.total_applications or 0 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl">
+        <div class="stat-card stat-rose">
+            <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+            <div>
+                <div class="stat-label">Shortlisted</div>
+                <div class="stat-value">{{ stats.shortlisted_students or 0 }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Internship Posts -->
+    <div class="col-lg-7">
+        <div class="glass-card h-100">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title"><i class="fa-solid fa-briefcase text-info"></i> My Internship Posts</h3>
+                    <p class="section-subtitle">New posts require Admin approval before students see them.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('company.internships') }}" class="btn btn-glass btn-sm">View All</a>
+                    {% if company.verification_status == 'approved' %}
+                        <a href="{{ url_for('company.add_internship') }}" class="btn btn-gradient btn-sm"><i class="fa-solid fa-plus"></i> Post</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% if my_posts %}
+                <div class="d-flex flex-column gap-3">
+                    {% for item in my_posts %}
+                        <div class="p-3 rounded-4 d-flex justify-content-between align-items-center gap-3 flex-wrap" style="background: rgba(18, 27, 68, 0.72); border: 1px solid var(--border-glass);">
+                            <div class="min-w-0">
+                                <div class="fw-bold text-white">{{ item.title }}</div>
+                                <div class="small text-secondary">{{ item.domain }} &middot; {{ item.location }} ({{ item.work_mode }}) &middot; {{ item.stipend_display }}</div>
+                                {% if item.admin_feedback and item.approval_status in ('rejected', 'correction_requested') %}
+                                    <div class="small text-warning mt-1"><i class="fa-solid fa-comment-dots me-1"></i>Admin Feedback: {{ item.admin_feedback }}</div>
+                                {% endif %}
+                            </div>
+                            <span class="status-pill {{ item.approval_status|status_class }}">{{ item.approval_status|approval_label }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state py-4">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <h4>No internships posted yet</h4>
+                    {% if company.verification_status == 'approved' %}
+                        <a href="{{ url_for('company.add_internship') }}" class="btn btn-gradient btn-sm mt-2">Create Your First Post</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Applicants -->
+    <div class="col-lg-5">
+        <div class="glass-card h-100">
+            <div class="section-header">
+                <h3 class="section-title"><i class="fa-solid fa-user-check text-success"></i> Recent Applicants</h3>
+                <a href="{{ url_for('company.applications') }}" class="btn btn-glass btn-sm">Review All</a>
+            </div>
+            {% if recent_apps %}
+                <div class="d-flex flex-column gap-3">
+                    {% for app in recent_apps %}
+                        <div class="d-flex align-items-center justify-content-between gap-2 pb-2 border-bottom border-secondary border-opacity-25">
+                            <div class="min-w-0">
+                                <div class="fw-bold small text-white text-truncate">{{ app.student_name }}</div>
+                                <div class="text-muted text-truncate" style="font-size: 0.74rem;">{{ app.internship_title }}</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                <span class="match-badge {{ app.match_percentage|match_badge_class }}" style="font-size: 0.7rem; padding: 3px 8px;">{{ app.match_percentage|round|int }}%</span>
+                                <span class="status-pill {{ app.status|status_class }}" style="font-size: 0.68rem; padding: 3px 8px;">{{ app.status }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No student applications yet. Once your internships are approved, matched students will apply here!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+<aside class="sidebar" id="sidebar">
+    <a href="{{ url_for('student.dashboard') }}" class="sidebar-brand">
+        <div class="brand-icon">
+            <img src="{{ url_for('static', filename='images/favicon.svg') }}" alt="Logo">
+        </div>
+        <div>
+            <div class="brand-title">Internship<br>Opportunity Matcher</div>
+            <div class="brand-subtitle">Student Portal</div>
+        </div>
+    </a>
+
+    <div class="sidebar-label">Main Menu</div>
+    <nav class="sidebar-nav">
+        <a href="{{ url_for('student.dashboard') }}"
+           class="nav-item-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-house"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('student.internships') }}"
+           class="nav-item-link {% if request.endpoint in ('student.internships', 'student.internship_detail') %}active{% endif %}">
+            <i class="fa-solid fa-briefcase"></i>
+            <span>Browse Internships</span>
+        </a>
+        <a href="{{ url_for('student.recommendations') }}"
+           class="nav-item-link {% if request.endpoint == 'student.recommendations' %}active{% endif %}">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Recommendations</span>
+        </a>
+        <a href="{{ url_for('student.applications') }}"
+           class="nav-item-link {% if request.endpoint == 'student.applications' %}active{% endif %}">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>My Applications</span>
+        </a>
+        <a href="{{ url_for('student.profile') }}"
+           class="nav-item-link {% if request.endpoint == 'student.profile' %}active{% endif %}">
+            <i class="fa-solid fa-user-graduate"></i>
+            <span>My Profile</span>
+        </a>
+
+        <div class="sidebar-label mt-2">Account</div>
+        <a href="{{ url_for('student.settings') }}"
+           class="nav-item-link {% if request.endpoint == 'student.settings' %}active{% endif %}">
+            <i class="fa-solid fa-gear"></i>
+            <span>Settings</span>
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="nav-item-link text-danger-emphasis">
+            <i class="fa-solid fa-right-from-bracket text-danger"></i>
+            <span>Logout</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-cta">
+        <div class="cta-title">Build Your Career</div>
+        <div class="cta-sub">Update skills to unlock stronger matches!</div>
+        <a href="{{ url_for('student.recommendations') }}" class="btn btn-gradient btn-sm w-100">
+            <i class="fa-solid fa-bolt"></i> View Top Matches
+        </a>
+    </div>
+</aside>

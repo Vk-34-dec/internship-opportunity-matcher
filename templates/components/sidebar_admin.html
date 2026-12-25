@@ -1,0 +1,74 @@
+<aside class="sidebar" id="sidebar">
+    <a href="{{ url_for('admin.dashboard') }}" class="sidebar-brand">
+        <div class="brand-icon">
+            <img src="{{ url_for('static', filename='images/favicon.svg') }}" alt="Logo">
+        </div>
+        <div>
+            <div class="brand-title">Internship<br>Opportunity Matcher</div>
+            <div class="brand-subtitle">Admin Control</div>
+        </div>
+    </a>
+
+    <div class="sidebar-label">Administration</div>
+    <nav class="sidebar-nav">
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="nav-item-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('admin.users') }}"
+           class="nav-item-link {% if request.endpoint == 'admin.users' %}active{% endif %}">
+            <i class="fa-solid fa-users"></i>
+            <span>Students</span>
+        </a>
+        <a href="{{ url_for('admin.companies') }}"
+           class="nav-item-link {% if request.endpoint == 'admin.companies' %}active{% endif %}">
+            <i class="fa-solid fa-building-shield"></i>
+            <span>Companies</span>
+        </a>
+        <a href="{{ url_for('admin.approvals') }}"
+           class="nav-item-link {% if request.endpoint == 'admin.approvals' %}active{% endif %}">
+            <i class="fa-solid fa-clipboard-check"></i>
+            <span>Approvals Queue</span>
+        </a>
+        <a href="{{ url_for('admin.internships') }}"
+           class="nav-item-link {% if request.endpoint in ('admin.internships', 'admin.add_internship', 'admin.edit_internship') %}active{% endif %}">
+            <i class="fa-solid fa-briefcase"></i>
+            <span>All Internships</span>
+        </a>
+        <a href="{{ url_for('admin.applications') }}"
+           class="nav-item-link {% if request.endpoint == 'admin.applications' %}active{% endif %}">
+            <i class="fa-solid fa-file-signature"></i>
+            <span>Applications</span>
+        </a>
+        <a href="{{ url_for('admin.analytics') }}"
+           class="nav-item-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Analytics</span>
+        </a>
+        <a href="{{ url_for('admin.logs') }}"
+           class="nav-item-link {% if request.endpoint == 'admin.logs' %}active{% endif %}">
+            <i class="fa-solid fa-list-check"></i>
+            <span>Audit Logs</span>
+        </a>
+
+        <div class="sidebar-label mt-2">System</div>
+        <a href="{{ url_for('admin.settings') }}"
+           class="nav-item-link {% if request.endpoint == 'admin.settings' %}active{% endif %}">
+            <i class="fa-solid fa-gear"></i>
+            <span>Settings</span>
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="nav-item-link">
+            <i class="fa-solid fa-right-from-bracket text-danger"></i>
+            <span>Logout</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-cta">
+        <div class="cta-title">Post New Role</div>
+        <div class="cta-sub">Publish pre-approved internships.</div>
+        <a href="{{ url_for('admin.add_internship') }}" class="btn btn-gradient btn-sm w-100">
+            <i class="fa-solid fa-plus"></i> Add Internship
+        </a>
+    </div>
+</aside>

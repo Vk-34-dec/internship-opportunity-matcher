@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}My Applications — {{ app_name }}{% endblock %}
+{% block page_heading %}My Applications{% endblock %}
+
+{% block content %}
+<!-- Status KPI Filter Chips -->
+<div class="d-flex flex-wrap gap-2 mb-4 animate-fade-up">
+    <a href="{{ url_for('student.applications') }}" class="btn btn-sm {% if not status_filter %}btn-gradient{% else %}btn-glass{% endif %}">
+        All ({{ counts.total or 0 }})
+    </a>
+    <a href="{{ url_for('student.applications', status='Applied') }}" class="btn btn-sm {% if status_filter == 'Applied' %}btn-gradient{% else %}btn-glass{% endif %}">
+        Applied ({{ counts.applied or 0 }})
+    </a>
+    <a href="{{ url_for('student.applications', status='Under Review') }}" class="btn btn-sm {% if status_filter == 'Under Review' %}btn-gradient{% else %}btn-glass{% endif %}">
+        Under Review ({{ counts.under_review or 0 }})
+    </a>
+    <a href="{{ url_for('student.applications', status='Shortlisted') }}" class="btn btn-sm {% if status_filter == 'Shortlisted' %}btn-gradient{% else %}btn-glass{% endif %}">
+        Shortlisted ({{ counts.shortlisted or 0 }})
+    </a>
+    <a href="{{ url_for('student.applications', status='Selected') }}" class="btn btn-sm {% if status_filter == 'Selected' %}btn-gradient{% else %}btn-glass{% endif %}">
+        Selected ({{ counts.selected or 0 }})
+    </a>
+    <a href="{{ url_for('student.applications', status='Rejected') }}" class="btn btn-sm {% if status_filter == 'Rejected' %}btn-gradient{% else %}btn-glass{% endif %}">
+        Rejected ({{ counts.rejected or 0 }})
+    </a>
+</div>
+
+<div class="glass-card animate-fade-up">
+    <div class="section-header">
+        <div>
+            <h2 class="section-title"><i class="fa-solid fa-paper-plane text-info"></i> Application Tracking</h2>
+            <p class="section-subtitle">Click &ldquo;Track&rdquo; on any row to inspect your live progress timeline.</p>
+        </div>
+        <a href="{{ url_for('student.internships') }}" class="btn btn-gradient btn-sm">
+            <i class="fa-solid fa-plus"></i> Apply More
+        </a>
+    </div>
+
+    {% if applications %}
+        <div class="table-responsive">
+            <table class="table-glass">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Internship</th>
+                        <th>Applied Date</th>
+                        <th>Match Score</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                        <tr>
+                            <td class="text-muted fw-bold">{{ loop.index }}</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ app.company_logo or '/static/images/favicon.svg' }}" alt="" class="company-logo-sm">
+                                    <div>
+                                        <div class="fw-bold text-white">{{ app.title }}</div>
+                                        <div class="small text-info">{{ app.company_name }} &middot; {{ app.location }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-secondary">{{ app.applied_at|format_date }}</td>
+                            <td>
+                                <span class="match-badge {{ app.match_percentage|match_badge_class }}">
+                                    {{ app.match_percentage|round|int }}%
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-pill {{ app.status|status_class }}">
+                                    <i class="fa-solid fa-circle" style="font-size: 0.45rem;"></i> {{ app.status }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-glass btn-sm" onclick="openTimelineModal({{ app.id }})">
+                                    <i class="fa-solid fa-route me-1"></i> Track
+                                </button>
+                                <a href="{{ url_for('student.internship_detail', internship_id=app.internship_id) }}" class="btn btn-glass btn-sm ms-1" title="View Internship">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-inbox"></i>
+            <h4>No applications found</h4>
+            <p>Explore recommended internships and submit your first application.</p>
+            <a href="{{ url_for('student.recommendations') }}" class="btn btn-gradient btn-sm">Browse Recommendations</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block modals %}
+<div class="modal fade modal-glass" id="timelineModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-route text-info me-2"></i>Application Timeline</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="timelineModalBody">
+                <div class="text-center py-4">
+                    <div class="spinner-border text-info"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function openTimelineModal(appId) {
+    const modalEl = document.getElementById("timelineModal");
+    const body = document.getElementById("timelineModalBody");
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    body.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-info"></div></div>';
+    modal.show();
+
+    try {
+        const res = await fetch(`/api/student/applications/${appId}/timeline`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Failed to load timeline.");
+        const a = data.application;
+        const stepsHtml = a.steps.map(step => {
+            const cls = step.rejected ? "rejected" : (step.completed ? "completed" : "");
+            const icon = step.rejected ? "fa-xmark" : (step.completed ? "fa-check" : "fa-circle");
+            return `
+                <div class="timeline-step ${cls}">
+                    <div class="timeline-dot"><i class="fa-solid ${icon}"></i></div>
+                    <div class="timeline-title">${step.label}</div>
+                    ${step.date ? `<div class="timeline-date">${step.date}</div>` : '<div class="small text-muted">Pending</div>'}
+                    <div class="timeline-desc">${step.desc}</div>
+                </div>`;
+        }).join("");
+
+        body.innerHTML = `
+            <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
+                <img src="${a.company_logo || '/static/images/favicon.svg'}" class="company-logo-sm" alt="">
+                <div>
+                    <div class="fw-bold text-white">${a.title}</div>
+                    <div class="small text-info">${a.company_name} &middot; ${Math.round(a.match_percentage)}% Match</div>
+                </div>
+            </div>
+            <div class="timeline">${stepsHtml}</div>
+            ${a.admin_notes ? `<div class="mt-3 p-3 rounded-3 small" style="background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.35);"><strong class="text-info d-block mb-1">Reviewer Note:</strong>${a.admin_notes}</div>` : ''}
+        `;
+    } catch (err) {
+        body.innerHTML = `<div class="alert alert-glass alert-glass-danger">${err.message}</div>`;
+    }
+}
+</script>
+{% endblock %}

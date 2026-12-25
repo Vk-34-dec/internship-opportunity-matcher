@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard — {{ app_name }}{% endblock %}
+{% block page_heading %}Student Dashboard{% endblock %}
+
+{% block content %}
+<!-- Hero Welcome Banner -->
+<div class="hero-banner mb-4 animate-fade-up">
+    <img src="{{ url_for('static', filename='images/dashboard-banner.jpg') }}" alt="Welcome banner" class="hero-banner-bg">
+    <div class="hero-banner-content">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.35); font-size: 0.78rem; font-weight: 700; color: #7dd3fc;">
+            <i class="fa-solid fa-sparkles"></i> Smart Skill Matching Active
+        </div>
+        <h2 class="fs-2">Welcome back, {{ student.full_name }}!</h2>
+        <p>Find the best internship opportunities tailored to your skills, degree, and interests.</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a href="{{ url_for('student.recommendations') }}" class="btn btn-gradient btn-sm px-3 py-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Explore Best Matches
+            </a>
+            <a href="{{ url_for('student.profile') }}" class="btn btn-glass btn-sm px-3 py-2">
+                <i class="fa-solid fa-user-pen"></i> Update Skills ({{ skills|length }})
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Vibrant Gradient KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card stat-blue animate-fade-up">
+            <div class="stat-icon"><i class="fa-solid fa-briefcase"></i></div>
+            <div>
+                <div class="stat-label">Total Internships</div>
+                <div class="stat-value">{{ total_internships }}</div>
+                <div class="stat-meta">Active opportunities</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card stat-green animate-fade-up">
+            <div class="stat-icon"><i class="fa-solid fa-paper-plane"></i></div>
+            <div>
+                <div class="stat-label">Applied</div>
+                <div class="stat-value">{{ applied_count }}</div>
+                <div class="stat-meta">Submitted applications</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card stat-orange animate-fade-up">
+            <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+            <div>
+                <div class="stat-label">Shortlisted</div>
+                <div class="stat-value">{{ shortlisted_count }}</div>
+                <div class="stat-meta">Shortlisted &amp; selected</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card stat-purple animate-fade-up">
+            <div class="stat-icon"><i class="fa-solid fa-thumbs-up"></i></div>
+            <div>
+                <div class="stat-label">Recommended</div>
+                <div class="stat-value">{{ recommended_count }}</div>
+                <div class="stat-meta">50%+ skill match</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Main Column: Top Recommendations + Match Chart -->
+    <div class="col-lg-8">
+        <div class="glass-card mb-4">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title"><i class="fa-solid fa-bolt text-warning"></i> Top Recommendations</h3>
+                    <p class="section-subtitle">Dynamically ranked from your {{ skills|length }} technical skills</p>
+                </div>
+                <a href="{{ url_for('student.recommendations') }}" class="btn btn-glass btn-sm">
+                    View All <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            {% if top_recommendations %}
+                {% for item in top_recommendations %}
+                    <div class="rec-row-card">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <div class="company-logo-box">
+                                <img src="{{ item.company_logo or '/static/images/favicon.svg' }}" alt="{{ item.company_name }}">
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="internship-title text-truncate">{{ item.title }}</h4>
+                                <div class="internship-company mb-1">{{ item.company_name }} &middot; {{ item.domain }}</div>
+                                <div class="d-flex flex-wrap gap-3 small text-secondary">
+                                    <span><i class="fa-solid fa-location-dot text-info me-1"></i>{{ item.location }}</span>
+                                    <span><i class="fa-regular fa-clock text-primary me-1"></i>{{ item.duration }}</span>
+                                    <span class="text-success fw-semibold">{{ item.stipend_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column align-items-md-end gap-2 flex-shrink-0">
+                            <span class="match-badge {{ item.match.badge_class }}">
+                                <i class="fa-solid fa-sparkles"></i> {{ item.match.match_display }}% Match
+                            </span>
+                            {% if item.application %}
+                                <span class="status-pill {{ item.application.status|status_class }}">
+                                    {{ item.application.status }}
+                                </span>
+                            {% else %}
+                                <a href="{{ url_for('student.internship_detail', internship_id=item.id) }}#apply" class="btn btn-gradient btn-sm">
+                                    Apply Now <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <h4>No matches yet</h4>
+                    <p>Add your technical skills in your profile to receive smart internship matches.</p>
+                    <a href="{{ url_for('student.profile') }}" class="btn btn-gradient btn-sm">Add Skills Now</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Skill Match Chart -->
+        <div class="glass-card">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title"><i class="fa-solid fa-chart-column text-info"></i> Match Score Overview</h3>
+                    <p class="section-subtitle">Your live compatibility percentage across top companies</p>
+                </div>
+            </div>
+            <div style="height: 240px;">
+                <canvas id="studentMatchChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Quick Actions, Profile Summary, Recent Activity -->
+    <div class="col-lg-4">
+        <div class="glass-card mb-4">
+            <h3 class="section-title mb-3"><i class="fa-solid fa-rocket text-info"></i> Quick Actions</h3>
+            <a href="{{ url_for('student.profile') }}" class="btn-quick-action">
+                <i class="fa-solid fa-user-pen"></i> Update Profile &amp; Skills
+            </a>
+            <a href="{{ url_for('student.internships') }}" class="btn-quick-action">
+                <i class="fa-solid fa-magnifying-glass"></i> Browse Internships
+            </a>
+            <a href="{{ url_for('student.applications') }}" class="btn-quick-action">
+                <i class="fa-solid fa-chart-simple"></i> Track Applications
+            </a>
+        </div>
+
+        <!-- Profile Summary Card -->
+        <div class="glass-card mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h3 class="section-title fs-6 mb-0"><i class="fa-solid fa-id-card text-primary"></i> Profile Summary</h3>
+                <span class="fw-bold text-info small">{{ profile_completion }}%</span>
+            </div>
+            <div class="progress-dark mb-3">
+                <div class="progress-bar-glow" style="width: {{ profile_completion }}%;"></div>
+            </div>
+            <div class="small text-secondary mb-2">
+                <strong class="text-white">{{ student.degree or 'Degree not set' }}</strong><br>
+                {{ student.college_name or 'Add your college name' }}
+            </div>
+            <div class="mb-2">
+                {% for skill in skills[:6] %}
+                    <span class="skill-tag">{{ skill.name }}</span>
+                {% endfor %}
+                {% if skills|length > 6 %}
+                    <span class="skill-tag">+{{ skills|length - 6 }}</span>
+                {% endif %}
+                {% if not skills %}
+                    <span class="small text-muted">No skills added yet.</span>
+                {% endif %}
+            </div>
+            <a href="{{ url_for('student.profile') }}" class="small fw-bold text-info">Complete profile <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+
+        <!-- Recent Activities -->
+        <div class="glass-card">
+            <h3 class="section-title fs-6 mb-3"><i class="fa-solid fa-clock-rotate-left text-warning"></i> Recent Activities</h3>
+            {% if recent_activities %}
+                <div class="d-flex flex-column gap-3">
+                    {% for act in recent_activities %}
+                        <div class="d-flex align-items-center gap-3 pb-2 border-bottom border-secondary border-opacity-25">
+                            <img src="{{ act.company_logo or '/static/images/favicon.svg' }}" alt="" class="company-logo-sm">
+                            <div class="min-w-0 flex-grow-1">
+                                <div class="fw-bold small text-white text-truncate">{{ act.title }}</div>
+                                <div class="text-muted" style="font-size: 0.74rem;">{{ act.company_name }} &middot; {{ act.updated_at|timeago }}</div>
+                            </div>
+                            <span class="status-pill {{ act.status|status_class }}" style="font-size: 0.68rem; padding: 3px 9px;">{{ act.status }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No application activity yet. Start applying to track progress here!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const matchData = {{ match_chart|tojson }};
+    if (window.MatcherCharts && matchData.labels.length > 0) {
+        MatcherCharts.createBarChart("studentMatchChart", matchData.labels, matchData.values, "Match %");
+    }
+</script>
+{% endblock %}

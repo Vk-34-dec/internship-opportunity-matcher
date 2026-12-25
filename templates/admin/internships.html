@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Internship Management — {{ app_name }}{% endblock %}
+{% block page_heading %}All Internships{% endblock %}
+
+{% block content %}
+<div class="glass-card mb-4 animate-fade-up">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="section-title"><i class="fa-solid fa-briefcase text-info"></i> Manage Internships ({{ internships|length }})</h2>
+            <p class="section-subtitle">Create pre-approved roles, inspect company posts, or remove inappropriate listings.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <form method="GET" action="{{ url_for('admin.internships') }}" class="d-flex flex-wrap gap-2">
+                <input type="search" name="q" value="{{ search }}" class="form-control form-control-dark" style="width: 190px;" placeholder="Title or company...">
+                <select name="approval" class="form-select form-select-dark" style="width: 155px;">
+                    <option value="">All Approval</option>
+                    <option value="approved" {% if approval_filter == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="pending" {% if approval_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="correction_requested" {% if approval_filter == 'correction_requested' %}selected{% endif %}>Correction</option>
+                    <option value="rejected" {% if approval_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+                <select name="domain" class="form-select form-select-dark" style="width: 165px;">
+                    <option value="">All Domains</option>
+                    {% for d in domains %}
+                        <option value="{{ d }}" {% if domain_filter == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-glass btn-sm"><i class="fa-solid fa-filter"></i></button>
+            </form>
+            <a href="{{ url_for('admin.add_internship') }}" class="btn btn-gradient btn-sm px-3">
+                <i class="fa-solid fa-plus"></i> Add Internship
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card animate-fade-up">
+    {% if internships %}
+        <div class="table-responsive">
+            <table class="table-glass">
+                <thead>
+                    <tr>
+                        <th>Role &amp; Company</th>
+                        <th>Domain</th>
+                        <th>Stipend</th>
+                        <th>Approval</th>
+                        <th>Apps</th>
+                        <th>Active</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in internships %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ item.company_logo or '/static/images/favicon.svg' }}" alt="" class="company-logo-sm">
+                                    <div>
+                                        <div class="fw-bold text-white">{{ item.title }}</div>
+                                        <div class="small text-info">{{ item.company_name }} &middot; {{ item.location }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="domain-chip">{{ item.domain }}</span></td>
+                            <td class="small fw-bold text-success">{{ item.stipend_display }}</td>
+                            <td><span class="status-pill {{ item.approval_status|status_class }}">{{ item.approval_status|approval_label }}</span></td>
+                            <td class="fw-bold text-white">{{ item.app_count }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.toggle_internship', internship_id=item.id) }}">
+                                    <button type="submit" class="status-pill {% if item.is_active %}status-active{% else %}status-inactive{% endif %} border-0">
+                                        {{ 'On' if item.is_active else 'Off' }}
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ url_for('admin.edit_internship', internship_id=item.id) }}" class="btn btn-glass btn-sm" title="Edit">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('admin.delete_internship', internship_id=item.id) }}" class="d-inline" data-confirm="Delete '{{ item.title }}' permanently?">
+                                    <button type="submit" class="btn btn-glass btn-sm text-danger" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-briefcase"></i>
+            <h4>No internships found</h4>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

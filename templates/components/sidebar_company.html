@@ -1,0 +1,64 @@
+<aside class="sidebar" id="sidebar">
+    <a href="{{ url_for('company.dashboard') }}" class="sidebar-brand">
+        <div class="brand-icon">
+            <img src="{{ url_for('static', filename='images/favicon.svg') }}" alt="Logo">
+        </div>
+        <div>
+            <div class="brand-title">Internship<br>Opportunity Matcher</div>
+            <div class="brand-subtitle">Company Portal</div>
+        </div>
+    </a>
+
+    <div class="sidebar-label">Recruiter Hub</div>
+    <nav class="sidebar-nav">
+        <a href="{{ url_for('company.dashboard') }}"
+           class="nav-item-link {% if request.endpoint == 'company.dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('company.internships') }}"
+           class="nav-item-link {% if request.endpoint in ('company.internships', 'company.add_internship', 'company.edit_internship') %}active{% endif %}">
+            <i class="fa-solid fa-briefcase"></i>
+            <span>My Internships</span>
+        </a>
+        <a href="{{ url_for('company.add_internship') }}"
+           class="nav-item-link">
+            <i class="fa-solid fa-circle-plus"></i>
+            <span>Post Internship</span>
+        </a>
+        <a href="{{ url_for('company.applications') }}"
+           class="nav-item-link {% if request.endpoint == 'company.applications' %}active{% endif %}">
+            <i class="fa-solid fa-user-check"></i>
+            <span>Applicants</span>
+        </a>
+
+        <div class="sidebar-label mt-2">Organization</div>
+        <a href="{{ url_for('company.profile') }}"
+           class="nav-item-link {% if request.endpoint == 'company.profile' %}active{% endif %}">
+            <i class="fa-solid fa-building"></i>
+            <span>Company Profile</span>
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="nav-item-link">
+            <i class="fa-solid fa-right-from-bracket text-danger"></i>
+            <span>Logout</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-cta">
+        {% if nav_user and nav_user.get('verification_status') == 'approved' %}
+            <div class="cta-title text-success"><i class="fa-solid fa-circle-check me-1"></i>Verified Company</div>
+            <div class="cta-sub">Post roles to reach skill-matched students.</div>
+            <a href="{{ url_for('company.add_internship') }}" class="btn btn-gradient btn-sm w-100">
+                <i class="fa-solid fa-plus"></i> Post New Role
+            </a>
+        {% elif nav_user and nav_user.get('verification_status') == 'rejected' %}
+            <div class="cta-title text-danger"><i class="fa-solid fa-circle-xmark me-1"></i>Not Approved</div>
+            <div class="cta-sub">Upload valid documents for re-review.</div>
+            <a href="{{ url_for('company.profile') }}" class="btn btn-glass btn-sm w-100">Update Docs</a>
+        {% else %}
+            <div class="cta-title text-warning"><i class="fa-solid fa-clock me-1"></i>Pending Review</div>
+            <div class="cta-sub">Awaiting Admin verification approval.</div>
+            <a href="{{ url_for('company.profile') }}" class="btn btn-glass btn-sm w-100">Upload Docs</a>
+        {% endif %}
+    </div>
+</aside>

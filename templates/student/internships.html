@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Browse Internships — {{ app_name }}{% endblock %}
+{% block page_heading %}Available Internships{% endblock %}
+
+{% block content %}
+<!-- Search & Filter Bar -->
+<div class="glass-card mb-4 animate-fade-up">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="section-title"><i class="fa-solid fa-briefcase text-info"></i> Explore &amp; Apply for Opportunities</h2>
+            <p class="section-subtitle">Showing <strong class="text-white">{{ internships|length }}</strong> internship(s) matched dynamically against your {{ student_skill_count }} skill(s)</p>
+        </div>
+        {% if filters.q or filters.domain or filters.location or filters.mode or filters.min_stipend %}
+            <a href="{{ url_for('student.internships') }}" class="btn btn-glass btn-sm">
+                <i class="fa-solid fa-rotate-left"></i> Clear Filters
+            </a>
+        {% endif %}
+    </div>
+
+    <form method="GET" action="{{ url_for('student.internships') }}" class="row g-2 align-items-end">
+        <div class="col-md-4 col-lg-3">
+            <label class="form-label-dark small">Search</label>
+            <input type="search" name="q" value="{{ filters.q }}" class="form-control form-control-dark" placeholder="Role, company, keyword...">
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label-dark small">Domain</label>
+            <select name="domain" class="form-select form-select-dark">
+                <option value="">All Domains</option>
+                {% for d in domains %}
+                    <option value="{{ d }}" {% if filters.domain == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label-dark small">Location</label>
+            <select name="location" class="form-select form-select-dark">
+                <option value="">All Locations</option>
+                {% for loc in locations %}
+                    <option value="{{ loc }}" {% if filters.location == loc %}selected{% endif %}>{{ loc }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label-dark small">Min Stipend</label>
+            <select name="min_stipend" class="form-select form-select-dark">
+                <option value="">Any Stipend</option>
+                <option value="20000" {% if filters.min_stipend == '20000' %}selected{% endif %}>₹20,000+ / mo</option>
+                <option value="30000" {% if filters.min_stipend == '30000' %}selected{% endif %}>₹30,000+ / mo</option>
+                <option value="45000" {% if filters.min_stipend == '45000' %}selected{% endif %}>₹45,000+ / mo</option>
+                <option value="60000" {% if filters.min_stipend == '60000' %}selected{% endif %}>₹60,000+ / mo</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label-dark small">Sort By</label>
+            <select name="sort" class="form-select form-select-dark">
+                <option value="latest" {% if filters.sort == 'latest' %}selected{% endif %}>Newest First</option>
+                <option value="match" {% if filters.sort == 'match' %}selected{% endif %}>Best Match %</option>
+                <option value="stipend" {% if filters.sort == 'stipend' %}selected{% endif %}>Highest Stipend</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-4 col-lg-1">
+            <button type="submit" class="btn btn-gradient w-100 py-2">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Internships Grid -->
+{% if internships %}
+    <div class="row g-4">
+        {% for item in internships %}
+            <div class="col-md-6 col-xl-4 animate-fade-up">
+                {% include 'components/internship_card.html' %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="glass-card empty-state">
+        <i class="fa-solid fa-folder-open"></i>
+        <h4>No internships match your filters</h4>
+        <p>Try broadening your search criteria or clearing filters.</p>
+        <a href="{{ url_for('student.internships') }}" class="btn btn-gradient btn-sm">Show All Internships</a>
+    </div>
+{% endif %}
+{% endblock %}

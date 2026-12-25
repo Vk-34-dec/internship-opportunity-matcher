@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — {{ app_name }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+    <div class="app-bg" aria-hidden="true"></div>
+
+    <div class="auth-wrapper">
+        <div class="auth-shell animate-fade-up">
+            <!-- Left Hero Illustration Panel -->
+            <div class="auth-hero">
+                <div>
+                    <div class="auth-brand-badge">
+                        <img src="{{ url_for('static', filename='images/favicon.svg') }}" alt="Logo">
+                    </div>
+                    <h1 class="auth-hero-title">Internship Opportunity <span>Matcher</span></h1>
+                    <div class="auth-hero-sub">Students &bull; Companies &bull; Admins</div>
+                </div>
+
+                <img src="{{ url_for('static', filename='images/hero-student.jpg') }}"
+                     alt="Student coding on laptop" class="auth-illustration">
+
+                <div class="auth-tagline-quote">&ldquo;Your Skills... Our Match...&rdquo;</div>
+            </div>
+
+            <!-- Right Three-Role Login Form Panel -->
+            <div class="auth-form-panel">
+                <!-- Student / Company / Admin Switcher -->
+                <div class="role-switch" role="tablist">
+                    <button type="button" class="role-switch-btn {% if active_tab == 'student' %}active{% endif %}"
+                            id="tabStudentBtn" data-role="student">
+                        <i class="fa-solid fa-user-graduate"></i> Student
+                    </button>
+                    <button type="button" class="role-switch-btn {% if active_tab == 'company' %}active{% endif %}"
+                            id="tabCompanyBtn" data-role="company">
+                        <i class="fa-solid fa-building"></i> Company
+                    </button>
+                    <button type="button" class="role-switch-btn {% if active_tab == 'admin' %}active{% endif %}"
+                            id="tabAdminBtn" data-role="admin">
+                        <i class="fa-solid fa-shield-halved"></i> Admin
+                    </button>
+                </div>
+
+                <h2 class="fw-bold fs-4 text-center mb-1" id="loginHeading">
+                    {% if active_tab == 'admin' %}Admin Control Login{% elif active_tab == 'company' %}Company Owner Login{% else %}Student Login{% endif %}
+                </h2>
+                <p class="text-center text-secondary small mb-4" id="loginSubheading">
+                    {% if active_tab == 'admin' %}Verify companies, approve internships &amp; monitor analytics.{% elif active_tab == 'company' %}Post internships, review resumes &amp; hire top students.{% else %}Sign in to discover internships matched to your skills.{% endif %}
+                </p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-glass alert-glass-{{ category }} alert-dismissible fade show py-2 mb-3" role="alert">
+                                <i class="fa-solid fa-circle-info me-1"></i> {{ message }}
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('auth.login') }}" class="needs-validation" novalidate>
+                    <input type="hidden" name="login_role" id="loginRoleInput" value="{{ active_tab }}">
+                    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+
+                    <div class="mb-3">
+                        <label for="emailInput" class="form-label-dark">Email Address</label>
+                        <div class="input-icon-wrap">
+                            <i class="fa-solid fa-envelope input-left-icon"></i>
+                            <input type="email" class="form-control form-control-dark" id="emailInput" name="email"
+                                   value="{{ form_email }}" placeholder="Enter your email address" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="passwordInput" class="form-label-dark">Password</label>
+                        <div class="input-icon-wrap">
+                            <i class="fa-solid fa-lock input-left-icon"></i>
+                            <input type="password" class="form-control form-control-dark" id="passwordInput" name="password"
+                                   placeholder="Enter your password" minlength="6" required>
+                            <button type="button" class="pw-toggle-btn" data-toggle-password="passwordInput" aria-label="Toggle password visibility">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rememberMe" name="remember">
+                            <label class="form-check-label small text-secondary" for="rememberMe">Remember Me</label>
+                        </div>
+                        <a href="{{ url_for('auth.forgot_password') }}" class="small fw-semibold">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient w-100 py-2 fs-6">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span id="loginBtnLabel">
+                            {% if active_tab == 'admin' %}Login as Admin{% elif active_tab == 'company' %}Login as Company{% else %}Login as Student{% endif %}
+                        </span>
+                    </button>
+                </form>
+
+                <!-- Dynamic Registration Prompt -->
+                <p class="text-center small text-secondary mt-3 mb-0" id="studentRegPrompt" style="{% if active_tab != 'student' %}display:none;{% endif %}">
+                    New student? <a href="{{ url_for('auth.register') }}" class="fw-bold text-info">Create Student Account</a>
+                </p>
+                <p class="text-center small text-secondary mt-3 mb-0" id="companyRegPrompt" style="{% if active_tab != 'company' %}display:none;{% endif %}">
+                    Want to hire interns? <a href="{{ url_for('auth.company_register') }}" class="fw-bold text-info">Register Your Company</a>
+                </p>
+
+                <!-- Demo Credentials Quick-Fill Box -->
+                <div class="demo-creds-box">
+                    <div class="fw-bold text-white mb-2"><i class="fa-solid fa-key me-1 text-info"></i> Demo Accounts (Click Auto Fill)</div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span><strong>Student:</strong> vignesh@student.edu</span>
+                        <button type="button" class="demo-fill-btn" data-demo-role="student" data-demo-email="vignesh@student.edu" data-demo-pw="Student@123">Auto Fill</button>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span><strong>Company:</strong> recruiter@google-demo.edu</span>
+                        <button type="button" class="demo-fill-btn" data-demo-role="company" data-demo-email="recruiter@google-demo.edu" data-demo-pw="Company@123">Auto Fill</button>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span><strong>Admin:</strong> admin@matcher.edu</span>
+                        <button type="button" class="demo-fill-btn" data-demo-role="admin" data-demo-email="admin@matcher.edu" data-demo-pw="Admin@123">Auto Fill</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        (function () {
+            const roleInput = document.getElementById("loginRoleInput");
+            const btns = {
+                student: document.getElementById("tabStudentBtn"),
+                company: document.getElementById("tabCompanyBtn"),
+                admin: document.getElementById("tabAdminBtn"),
+            };
+            const meta = {
+                student: {
+                    heading: "Student Login",
+                    sub: "Sign in to discover internships matched to your skills.",
+                    btn: "Login as Student",
+                },
+                company: {
+                    heading: "Company Owner Login",
+                    sub: "Post internships, review resumes & hire top students.",
+                    btn: "Login as Company",
+                },
+                admin: {
+                    heading: "Admin Control Login",
+                    sub: "Verify companies, approve internships & monitor analytics.",
+                    btn: "Login as Admin",
+                },
+            };
+
+            function switchRole(role) {
+                roleInput.value = role;
+                Object.keys(btns).forEach((r) => btns[r].classList.toggle("active", r === role));
+                document.getElementById("loginHeading").textContent = meta[role].heading;
+                document.getElementById("loginSubheading").textContent = meta[role].sub;
+                document.getElementById("loginBtnLabel").textContent = meta[role].btn;
+                document.getElementById("studentRegPrompt").style.display = role === "student" ? "block" : "none";
+                document.getElementById("companyRegPrompt").style.display = role === "company" ? "block" : "none";
+            }
+
+            Object.keys(btns).forEach((r) => btns[r].addEventListener("click", () => switchRole(r)));
+
+            document.querySelectorAll("[data-demo-role]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    switchRole(btn.dataset.demoRole);
+                    document.getElementById("emailInput").value = btn.dataset.demoEmail;
+                    document.getElementById("passwordInput").value = btn.dataset.demoPw;
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

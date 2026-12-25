@@ -1,0 +1,60 @@
+<div class="internship-card">
+    <div class="internship-banner">
+        <img src="{{ item.banner_image or '/static/images/companies/campus-1.jpg' }}" alt="{{ item.company_name }}">
+        <div class="banner-top-badges">
+            <span class="domain-chip">{{ item.domain }}</span>
+            <span class="match-badge {{ item.match.badge_class }}">
+                <i class="fa-solid fa-bolt"></i> {{ item.match.match_display }}% Match
+            </span>
+        </div>
+    </div>
+
+    <div class="internship-card-body">
+        <div class="d-flex align-items-center gap-3">
+            <div class="company-logo-box">
+                <img src="{{ item.company_logo or '/static/images/favicon.svg' }}" alt="{{ item.company_name }} logo">
+            </div>
+            <div class="min-w-0">
+                <h3 class="internship-title text-truncate">{{ item.title }}</h3>
+                <div class="internship-company">{{ item.company_name }}</div>
+            </div>
+        </div>
+
+        <div class="meta-row">
+            <span><i class="fa-solid fa-location-dot"></i>{{ item.location }} ({{ item.work_mode }})</span>
+            <span><i class="fa-regular fa-clock"></i>{{ item.duration }}</span>
+        </div>
+
+        <div class="stipend-text">
+            <i class="fa-solid fa-wallet me-1"></i>{{ item.stipend_display }}
+        </div>
+
+        <div class="mb-3">
+            {% for skill in item.required_skills[:4] %}
+                {% if skill in item.match.matched_skills %}
+                    <span class="skill-tag matched"><i class="fa-solid fa-check"></i>{{ skill }}</span>
+                {% else %}
+                    <span class="skill-tag">{{ skill }}</span>
+                {% endif %}
+            {% endfor %}
+            {% if item.required_skills|length > 4 %}
+                <span class="skill-tag">+{{ item.required_skills|length - 4 }} more</span>
+            {% endif %}
+        </div>
+
+        <div class="mt-auto d-flex align-items-center gap-2">
+            <a href="{{ url_for('student.internship_detail', internship_id=item.id) }}" class="btn btn-glass btn-sm flex-grow-1">
+                View Details
+            </a>
+            {% if item.application %}
+                <a href="{{ url_for('student.applications') }}" class="btn btn-sm status-pill {{ item.application.status|status_class }} flex-grow-1 justify-content-center">
+                    <i class="fa-solid fa-check-circle"></i> {{ item.application.status }}
+                </a>
+            {% else %}
+                <a href="{{ url_for('student.internship_detail', internship_id=item.id) }}#apply" class="btn btn-gradient btn-sm flex-grow-1">
+                    Apply Now <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>

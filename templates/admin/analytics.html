@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Analytics — {{ app_name }}{% endblock %}
+{% block page_heading %}Platform Analytics{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-2">
+        <div class="stat-card stat-blue flex-column align-items-start gap-1">
+            <div class="stat-label">Students</div>
+            <div class="stat-value fs-2">{{ totals.total_students }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="stat-card stat-purple flex-column align-items-start gap-1">
+            <div class="stat-label">Companies</div>
+            <div class="stat-value fs-2">{{ totals.total_companies }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="stat-card stat-blue flex-column align-items-start gap-1">
+            <div class="stat-label">Internships</div>
+            <div class="stat-value fs-2">{{ totals.total_internships }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="stat-card stat-green flex-column align-items-start gap-1">
+            <div class="stat-label">Applications</div>
+            <div class="stat-value fs-2">{{ totals.total_applications }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="stat-card stat-orange flex-column align-items-start gap-1">
+            <div class="stat-label">Shortlisted</div>
+            <div class="stat-value fs-2">{{ totals.shortlisted_total }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="stat-card stat-rose flex-column align-items-start gap-1">
+            <div class="stat-label">Avg Match</div>
+            <div class="stat-value fs-2">{{ totals.avg_match }}%</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="glass-card h-100">
+            <h3 class="section-title mb-1"><i class="fa-solid fa-chart-line text-info"></i> Student Registrations</h3>
+            <p class="section-subtitle mb-3">Monthly sign-up growth trend</p>
+            <div style="height: 270px;"><canvas id="regLineChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-3">
+        <div class="glass-card h-100">
+            <h3 class="section-title mb-1 fs-6"><i class="fa-solid fa-chart-pie text-warning"></i> Application Funnel</h3>
+            <p class="section-subtitle mb-3">All 5 statuses</p>
+            <div style="height: 260px;"><canvas id="statusDoughnutChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-3">
+        <div class="glass-card h-100">
+            <h3 class="section-title mb-1 fs-6"><i class="fa-solid fa-building-shield text-success"></i> Companies</h3>
+            <p class="section-subtitle mb-3">Verification status</p>
+            <div style="height: 260px;"><canvas id="companyVerifyChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="glass-card h-100">
+            <h3 class="section-title mb-1"><i class="fa-solid fa-fire text-danger"></i> Most Popular Student Skills</h3>
+            <p class="section-subtitle mb-3">Top skills owned by students</p>
+            <div style="height: 290px;"><canvas id="popularSkillsChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass-card h-100">
+            <h3 class="section-title mb-1"><i class="fa-solid fa-bolt text-info"></i> Most Demanded Skills</h3>
+            <p class="section-subtitle mb-3">Top skills required by internships</p>
+            <div style="height: 290px;"><canvas id="demandSkillsChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="glass-card h-100">
+            <h3 class="section-title mb-1"><i class="fa-solid fa-layer-group text-primary"></i> Internships by Domain</h3>
+            <div style="height: 270px;"><canvas id="domainBarChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass-card h-100">
+            <h3 class="section-title mb-1"><i class="fa-solid fa-building text-success"></i> Top Companies by Applications</h3>
+            <div style="height: 270px;"><canvas id="companyBarChart"></canvas></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const d = {{ chart_data|tojson }};
+    if (window.MatcherCharts) {
+        MatcherCharts.createLineChart("regLineChart", d.registrations.labels, d.registrations.values, "Students");
+        MatcherCharts.createDoughnutChart("statusDoughnutChart", d.statuses.labels, d.statuses.values);
+        MatcherCharts.createDoughnutChart("companyVerifyChart", d.company_verification.labels, d.company_verification.values);
+        MatcherCharts.createBarChart("popularSkillsChart", d.popular_skills.labels, d.popular_skills.values, "Students", true);
+        MatcherCharts.createBarChart("demandSkillsChart", d.demand_skills.labels, d.demand_skills.values, "Internships", true);
+        MatcherCharts.createBarChart("domainBarChart", d.domains.labels, d.domains.values, "Roles");
+        MatcherCharts.createBarChart("companyBarChart", d.companies.labels, d.companies.values, "Applications");
+    }
+</script>
+{% endblock %}
